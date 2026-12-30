@@ -3,7 +3,7 @@
 use super::{Ingress, Outcome};
 use rdkafka::config::ClientConfig;
 use rdkafka::consumer::{CommitMode, Consumer, StreamConsumer};
-use rdkafka::error::KafkaResult;
+use rdkafka::error::{KafkaError, KafkaResult};
 use rdkafka::message::{Headers, Message};
 use std::time::Duration;
 
@@ -20,7 +20,7 @@ pub fn config(servers: &str, group: &str) -> ClientConfig {
 
 /// Commits each record after it was persisted, in order per partition. The id is the header
 /// `message-id` or the place of the record. The dead-letter sink can be a producer that waits for its
-/// acknowledgement.
+/// acknowledgement. Only an error after which the client cannot go on ends this.
 ///
 /// `max.poll.interval.ms` has to cover the longest write with its retries: after it the partition
 /// goes to another member, which repeats the record, and the token stops the second write.
@@ -29,7 +29,15 @@ pub fn config(servers: &str, group: &str) -> ClientConfig {
 /// members or pause the partition when that is too slow.
 pub async fn consume(consumer: &StreamConsumer, ingress: &Ingress, source: &str, retry: Duration) -> KafkaResult<()> {
     loop {
-        let record = consumer.recv().await?;
+        let record = match consumer.recv().await {
+            Ok(record) => record,
+            Err(error @ KafkaError::MessageConsumptionFatal(_)) => return Err(error),
+            // A broker is away, for example: the client connects again by itself.
+            Err(error) => {
+                eprintln!("kafka: {error}");
+                continue;
+            }
+        };
         let given = record.headers().and_then(|headers| headers.iter().find(|header| header.key == "message-id"));
         let given = given.and_then(|header| header.value).and_then(|value| std::str::from_utf8(value).ok());
         let place = || format!("{}/{}/{}", record.topic(), record.partition(), record.offset());

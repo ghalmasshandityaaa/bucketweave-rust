@@ -252,3 +252,10 @@ proptest! {
         }
     }
 }
+
+#[test]
+fn an_endpoint_names_a_host() {
+    for endpoint in ["https://", "https:///x", "https://:443", "HTTP://:80/x", "https://:8443", "https://a:443:443"] {
+        assert_eq!(normalise_endpoint(endpoint), None, "{endpoint}");
+    }
+}

@@ -98,7 +98,7 @@ pub(crate) fn normalise_endpoint(endpoint: &str) -> Option<String> {
         return None;
     }
     let (host, path) = rest.split_at(rest.find('/').unwrap_or(rest.len()));
-    if host.contains('@') || (host.is_empty() && scheme != "file") {
+    if host.contains('@') {
         return None;
     }
     let mut host = host.to_ascii_lowercase();
@@ -109,6 +109,12 @@ pub(crate) fn normalise_endpoint(endpoint: &str) -> Option<String> {
     };
     if !default_port.is_empty() && host.ends_with(default_port) {
         host.truncate(host.len() - default_port.len());
+        if host.ends_with(default_port) {
+            return None;
+        }
+    }
+    if host.is_empty() && scheme != "file" {
+        return None;
     }
     let port = host.rsplit_once(':').filter(|(_, port)| !port.contains(']'));
     if port.is_some_and(|(name, port)| name.is_empty() || port.parse::<u16>().is_err()) {
