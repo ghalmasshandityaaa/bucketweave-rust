@@ -1,0 +1,48 @@
+[package]
+name = "bucketweave-examples"
+version = "0.0.0"
+edition = "2024"
+publish = false
+autotests = false
+
+# A package of its own, so that nothing of it reaches the lock file of the library.
+[workspace]
+
+[lib]
+path = "lib.rs"
+
+[[bin]]
+name = "infrastructure"
+path = "infrastructure/main.rs"
+
+[[test]]
+name = "examples"
+path = "tests/main.rs"
+
+[dependencies]
+async-nats = "0.53"
+aws-sdk-sqs = "1"
+axum = "0.8"
+base64 = "0.23"
+bucketweave = { path = "..", features = ["postgres", "fs", "webhook"] }
+bytes = "1"
+futures-util = "0.3"
+lapin = "4"
+lettre = { version = "0.11", default-features = false, features = ["builder", "smtp-transport", "tokio1", "tokio1-rustls", "ring", "rustls-native-certs"] }
+percent-encoding = "2"
+rdkafka = "0.40"
+redis = { version = "1", features = ["tokio-comp", "streams"] }
+reqwest = { version = "0.13", features = ["json"] }
+# Its rustls of 0.25 has open advisories.
+rumqttc = { version = "0.25", default-features = false, features = ["use-native-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "sqlite"] }
+subtle = "2"
+tokio = { version = "1", features = ["full"] }
+tower = { version = "0.5", features = ["util"] }
+uuid = { version = "1", features = ["v4"] }
+
+[lints.rust]
+unsafe_code = "forbid"

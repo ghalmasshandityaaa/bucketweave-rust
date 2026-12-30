@@ -1,0 +1,106 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "urn:bucketweave:v1:receipt",
+ "title": "Receipt",
+ "description": "What a published write returns, and the text stored in transfers.result.",
+ "type": "object",
+ "properties": {
+  "key": {
+   "type": "string"
+  },
+  "generation": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{32}$"
+  },
+  "operationId": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{32}$"
+  },
+  "providerId": {
+   "type": "string",
+   "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$"
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^(0|[1-9][0-9]*)$"
+  },
+  "size": {
+   "type": "string",
+   "pattern": "^(0|[1-9][0-9]*)$"
+  },
+  "storedSize": {
+   "type": "string",
+   "pattern": "^(0|[1-9][0-9]*)$"
+  },
+  "contentType": {
+   "type": "string"
+  },
+  "copies": {
+   "type": "string",
+   "pattern": "^(0|[1-9][0-9]*)$"
+  },
+  "deferred": {
+   "type": "string",
+   "pattern": "^(0|[1-9][0-9]*)$"
+  },
+  "etag": {
+   "type": "string"
+  },
+  "sha256": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "replayed": {
+   "type": "boolean",
+   "description": "Only in what a call returns, never in the stored text"
+  },
+  "source": {
+   "type": "object",
+   "properties": {
+    "key": {
+     "type": "string"
+    },
+    "deleted": {
+     "type": "boolean"
+    },
+    "revision": {
+     "type": "string",
+     "pattern": "^(0|[1-9][0-9]*)$"
+    },
+    "physical": {
+     "enum": [
+      "deleted",
+      "pending",
+      "retained",
+      "none"
+     ]
+    },
+    "operationId": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{32}$"
+    }
+   },
+   "required": [
+    "key",
+    "deleted",
+    "revision",
+    "physical"
+   ],
+   "additionalProperties": false,
+   "description": "Only in what a move returns: the receipt of the delete"
+  }
+ },
+ "required": [
+  "key",
+  "generation",
+  "operationId",
+  "providerId",
+  "revision",
+  "size",
+  "storedSize",
+  "contentType",
+  "copies",
+  "deferred"
+ ],
+ "additionalProperties": false
+}

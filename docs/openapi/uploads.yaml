@@ -1,0 +1,172 @@
+openapi: 3.1.0
+info:
+  title: Direct upload of the http-upload example
+  version: 0.1.0
+  license:
+    name: MIT
+    identifier: MIT
+  description: |
+    The library has no HTTP API. This describes the handlers of the example `http-upload`, as a starting point for your
+    own: change paths, limits and login as you like.
+
+    1. `POST /uploads` gives a ticket for one file.
+    2. The browser sends the file straight to the provider: `fetch(ticket.url, {method: ticket.method, headers:
+       ticket.headers, body: file})`. That request does not go to this API. The bucket needs a CORS rule for it.
+    3. `POST /uploads/{uploadId}/complete` checks and publishes what arrived.
+
+    The user is the one of the session. No request names a user or a key.
+servers:
+  - url: https://app.example
+security:
+  - session: []
+paths:
+  /session:
+    get:
+      operationId: getSession
+      summary: The token that the POST requests of this session need
+      responses:
+        "200":
+          description: The token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  csrfToken: { type: string }
+                required: [csrfToken]
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+  /uploads:
+    post:
+      operationId: createUpload
+      summary: A ticket for one file of exactly this size and type
+      parameters:
+        - $ref: "#/components/parameters/CsrfToken"
+      requestBody:
+        required: true
+        description: At most 1024 bytes
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UploadRequest" }
+            example: { size: 48213, contentType: image/png }
+      responses:
+        "201":
+          description: The ticket. Its URL is a credential until it expires. Room is reserved until then
+          headers:
+            Cache-Control:
+              schema: { const: no-store }
+          content:
+            application/json:
+              schema: { $ref: ../schema/ticket.schema.json }
+              example:
+                uploadId: 6f1c0f5e9a7b4c2d8e3f102132435465
+                method: PUT
+                url: https://store.example/bucket/bw1/s/6f1c0f5e9a7b4c2d8e3f102132435465?X-Amz-Signature=example
+                headers: { content-type: image/png, x-amz-copy-source-if-match: '"bw-never"' }
+                signedConstraints: { contentLength: "48213" }
+                expiresAt: 1798372800000
+                maxBytes: "48213"
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "413": { $ref: "#/components/responses/InvalidRequest" }
+        "415": { $ref: "#/components/responses/InvalidRequest" }
+        "500": { $ref: "#/components/responses/Failed" }
+        "503": { $ref: "#/components/responses/TryAgain" }
+  /uploads/{uploadId}/complete:
+    post:
+      operationId: completeUpload
+      summary: Check and publish what was sent
+      description: Can be repeated. The answer stays the same once the file is published.
+      parameters:
+        - name: uploadId
+          in: path
+          required: true
+          schema: { type: string, pattern: "^[0-9a-f]{32}$" }
+        - $ref: "#/components/parameters/CsrfToken"
+      responses:
+        "200":
+          description: The file is published
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StoredFile" }
+              example:
+                key: users/7/0b9d7c1e2f3a4b5c6d7e8f9012345678
+                size: 48213
+                contentType: image/png
+                generation: 00112233445566778899aabbccddeeff
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404":
+          description: There is no such upload, or it belongs to another user
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "409":
+          description: |
+            `NOT_UPLOADED`: the file has not arrived yet, try again. `IN_PROGRESS`: another request completes it.
+            `CONFLICT`: it was given up or refused before, or the key has changed
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "410":
+          description: The ticket has expired. Ask for a new one
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "422":
+          description: |
+            `INTEGRITY`: size, type or hash is not what was declared. `CONTENT_REJECTED`: the content policy said no.
+            The upload is over
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "500": { $ref: "#/components/responses/Failed" }
+        "503": { $ref: "#/components/responses/TryAgain" }
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: session
+      description: The session of your application. HttpOnly, Secure and SameSite=Lax
+  parameters:
+    CsrfToken:
+      name: X-CSRF-Token
+      in: header
+      required: true
+      description: From `GET /session`
+      schema: { type: string }
+  schemas:
+    UploadRequest:
+      type: object
+      properties:
+        size: { type: integer, minimum: 1, description: Bytes. The handler has a limit for each type }
+        contentType: { enum: [image/png, image/jpeg, application/pdf] }
+      required: [size, contentType]
+    StoredFile:
+      type: object
+      properties:
+        key: { type: string }
+        size: { type: integer, minimum: 0 }
+        contentType: { type: string }
+        generation: { type: string, pattern: "^[0-9a-f]{32}$" }
+      required: [key, size, contentType, generation]
+    Error:
+      type: object
+      description: The stable code and nothing else. Messages stay on the server
+      properties:
+        error: { type: string, examples: [NOT_UPLOADED] }
+      required: [error]
+  responses:
+    InvalidRequest:
+      description: Size, type or form of the request is not allowed
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Unauthenticated:
+      description: No valid session
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Forbidden:
+      description: "`CSRF`: the token is missing or wrong. `ACCESS_DENIED`: the user may not do this"
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Failed:
+      description: |
+        Repeating does not help by itself. For example `NO_ELIGIBLE_PROVIDER` when all providers are full. After
+        `UNCERTAIN` send the same completion again
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    TryAgain:
+      description: |
+        A provider or the database does not answer. Try again later. `CONTENT_CHECK_FAILED`: the content check could not be
+        done, for example because the scanner is down or this process has no content policy. The same completion can be
+        sent again until the ticket expires
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }

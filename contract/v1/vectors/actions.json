@@ -1,0 +1,28 @@
+{
+ "contractVersion": 1,
+ "name": "actions",
+ "description": "Section 13. The action the authorizer is asked for by each core call.",
+ "cases": [
+  {"name": "get", "input": {"call": "get"}, "expected": {"action": "read"}},
+  {"name": "head", "input": {"call": "head"}, "expected": {"action": "read"}},
+  {"name": "exists", "input": {"call": "exists"}, "expected": {"action": "read"}},
+  {"name": "transferStatus", "input": {"call": "transferStatus"}, "expected": {"action": "read"}},
+  {"name": "locate", "input": {"call": "locate"}, "expected": {"action": "read"}},
+  {"name": "explainRead", "input": {"call": "explainRead"}, "expected": {"action": "read"}},
+  {"name": "put", "input": {"call": "put"}, "expected": {"action": "write"}},
+  {"name": "explainWrite", "input": {"call": "explainWrite"}, "expected": {"action": "write"}},
+  {"name": "delete", "input": {"call": "delete"}, "expected": {"action": "delete"}},
+  {"name": "list", "input": {"call": "list"}, "expected": {"action": "list"}},
+  {"name": "presignGet", "input": {"call": "presignGet"}, "expected": {"action": "presign-read"}},
+  {"name": "presignPut", "input": {"call": "presignPut"}, "expected": {"action": "presign-write"}},
+  {"name": "completeUpload", "input": {"call": "completeUpload"}, "expected": {"action": "complete"}},
+  {"name": "abortUpload", "input": {"call": "abortUpload"}, "expected": {"action": "abort"}},
+  {"name": "usage", "input": {"call": "usage"}, "expected": {"action": "maintain"}},
+  {"name": "health", "input": {"call": "health"}, "expected": {"action": "maintain"}},
+  {"name": "inspect", "input": {"call": "inspect"}, "expected": {"action": "maintain"}},
+  {"name": "runMaintenance", "input": {"call": "runMaintenance"}, "expected": {"action": "maintain"}},
+  {"name": "cleanup", "input": {"call": "cleanup"}, "expected": {"action": "maintain"}},
+  {"name": "reload", "input": {"call": "reload"}, "expected": {"action": "maintain"}},
+  {"name": "migrate", "input": {"call": "migrate"}, "expected": {"action": "maintain"}}
+ ]
+}

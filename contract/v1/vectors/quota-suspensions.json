@@ -1,0 +1,165 @@
+{
+ "contractVersion": 1,
+ "name": "quota-suspensions",
+ "description": "Section 9. How long writes stop after a quota refusal, and the metric of the event. The README describes the fields.",
+ "cases": [
+  {
+   "name": "no-limits",
+   "input": {"now": 1798372800000, "limits": [], "usage": [], "externalUsage": {}},
+   "expected": {"until": 1798376400000, "metric": "unknown"}
+  },
+  {
+   "name": "storage-refused-with-a-monthly-limit-not-reached",
+   "input": {
+    "now": 1798372800000,
+    "limits": [{"metric": "bytes", "window": "none", "max": "1000"}, {"metric": "class_a", "window": "month", "max": "100"}],
+    "usage": [
+     {"metric": "bytes", "window": "none", "committed": "900", "reserved": "0"},
+     {"metric": "class_a", "window": "month", "committed": "40", "reserved": "0"}
+    ],
+    "externalUsage": {}
+   },
+   "expected": {"until": 1798376400000, "metric": "unknown"}
+  },
+  {
+   "name": "storage-reached-has-no-window",
+   "input": {
+    "now": 1798372800000,
+    "limits": [{"metric": "bytes", "window": "none", "max": "1000"}, {"metric": "class_a", "window": "month", "max": "100"}],
+    "usage": [
+     {"metric": "bytes", "window": "none", "committed": "1000", "reserved": "0"},
+     {"metric": "class_a", "window": "month", "committed": "40", "reserved": "0"}
+    ],
+    "externalUsage": {}
+   },
+   "expected": {"until": 1798376400000, "metric": "bytes"}
+  },
+  {
+   "name": "month-reached",
+   "input": {
+    "now": 1798372800000,
+    "limits": [{"metric": "bytes", "window": "none", "max": "1000"}, {"metric": "class_a", "window": "month", "max": "100"}],
+    "usage": [{"metric": "class_a", "window": "month", "committed": "100", "reserved": "0"}],
+    "externalUsage": {}
+   },
+   "expected": {"until": 1798761600000, "metric": "class_a"}
+  },
+  {
+   "name": "one-below-the-max",
+   "input": {
+    "now": 1798372800000,
+    "limits": [{"metric": "class_a", "window": "month", "max": "100"}],
+    "usage": [{"metric": "class_a", "window": "month", "committed": "99", "reserved": "0"}],
+    "externalUsage": {}
+   },
+   "expected": {"until": 1798376400000, "metric": "unknown"}
+  },
+  {
+   "name": "over-the-max",
+   "input": {
+    "now": 1798372800000,
+    "limits": [{"metric": "class_a", "window": "month", "max": "100"}],
+    "usage": [{"metric": "class_a", "window": "month", "committed": "120", "reserved": "0"}],
+    "externalUsage": {}
+   },
+   "expected": {"until": 1798761600000, "metric": "class_a"}
+  },
+  {
+   "name": "reserved-counts",
+   "input": {
+    "now": 1798372800000,
+    "limits": [{"metric": "class_a", "window": "month", "max": "100"}],
+    "usage": [{"metric": "class_a", "window": "month", "committed": "90", "reserved": "10"}],
+    "externalUsage": {}
+   },
+   "expected": {"until": 1798761600000, "metric": "class_a"}
+  },
+  {
+   "name": "external-usage-counts",
+   "input": {
+    "now": 1798372800000,
+    "limits": [{"metric": "class_a", "window": "month", "max": "100"}],
+    "usage": [{"metric": "class_a", "window": "month", "committed": "90", "reserved": "0"}],
+    "externalUsage": {"class_a": "10"}
+   },
+   "expected": {"until": 1798761600000, "metric": "class_a"}
+  },
+  {
+   "name": "day-reached-month-not",
+   "input": {
+    "now": 1798372800000,
+    "limits": [{"metric": "class_a", "window": "month", "max": "100"}, {"metric": "class_a", "window": "day", "max": "10"}],
+    "usage": [
+     {"metric": "class_a", "window": "month", "committed": "50", "reserved": "0"},
+     {"metric": "class_a", "window": "day", "committed": "10", "reserved": "0"}
+    ],
+    "externalUsage": {}
+   },
+   "expected": {"until": 1798416000000, "metric": "class_a"}
+  },
+  {
+   "name": "latest-end-counts",
+   "input": {
+    "now": 1798372800000,
+    "limits": [{"metric": "class_a", "window": "day", "max": "10"}, {"metric": "class_a", "window": "month", "max": "100"}],
+    "usage": [
+     {"metric": "class_a", "window": "month", "committed": "100", "reserved": "0"},
+     {"metric": "class_a", "window": "day", "committed": "10", "reserved": "0"}
+    ],
+    "externalUsage": {}
+   },
+   "expected": {"until": 1798761600000, "metric": "class_a"}
+  },
+  {
+   "name": "window-before-storage",
+   "input": {
+    "now": 1798372800000,
+    "limits": [{"metric": "bytes", "window": "none", "max": "1000"}, {"metric": "class_a", "window": "day", "max": "10"}],
+    "usage": [
+     {"metric": "bytes", "window": "none", "committed": "1000", "reserved": "0"},
+     {"metric": "class_a", "window": "day", "committed": "10", "reserved": "0"}
+    ],
+    "externalUsage": {}
+   },
+   "expected": {"until": 1798416000000, "metric": "class_a"}
+  },
+  {
+   "name": "same-end-first-metric",
+   "input": {
+    "now": 1798372800000,
+    "limits": [{"metric": "requests", "window": "month", "max": "5"}, {"metric": "egress", "window": "month", "max": "5"}],
+    "usage": [
+     {"metric": "requests", "window": "month", "committed": "5", "reserved": "0"},
+     {"metric": "egress", "window": "month", "committed": "5", "reserved": "0"}
+    ],
+    "externalUsage": {}
+   },
+   "expected": {"until": 1798761600000, "metric": "egress"}
+  },
+  {
+   "name": "cycle",
+   "input": {
+    "now": 1798372800000,
+    "limits": [{"metric": "requests", "window": "cycle:15", "max": "5"}],
+    "usage": [{"metric": "requests", "window": "cycle:15", "committed": "5", "reserved": "0"}],
+    "externalUsage": {}
+   },
+   "expected": {"until": 1799971200000, "metric": "requests"}
+  },
+  {
+   "name": "rolling-ends-at-midnight",
+   "input": {
+    "now": 1798372800000,
+    "limits": [{"metric": "egress", "window": "rolling:7", "max": "5"}],
+    "usage": [{"metric": "egress", "window": "rolling:7", "committed": "5", "reserved": "0"}],
+    "externalUsage": {}
+   },
+   "expected": {"until": 1798416000000, "metric": "egress"}
+  },
+  {
+   "name": "max-zero-is-always-reached",
+   "input": {"now": 1798372800000, "limits": [{"metric": "class_a", "window": "month", "max": "0"}], "usage": [], "externalUsage": {}},
+   "expected": {"until": 1798761600000, "metric": "class_a"}
+  }
+ ]
+}

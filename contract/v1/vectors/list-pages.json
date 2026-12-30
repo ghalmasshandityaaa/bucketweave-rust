@@ -1,0 +1,191 @@
+{
+ "contractVersion": 1,
+ "name": "list-pages",
+ "description": "Section 10. Live keys (unsorted) and options to every page. The cursor of a page is the input of the next; the last page has none.",
+ "cases": [
+  {
+   "name": "everything",
+   "input": {"namespace": "app", "keys": ["a/1", "a/2", "a/b/1", "a/b/2", "a/b/c/3", "a/c", "a0", "b", "a/", "a", "z/1", "z/2"], "options": {}},
+   "expected": {"pages": [{"keys": ["a", "a/", "a/1", "a/2", "a/b/1", "a/b/2", "a/b/c/3", "a/c", "a0", "b", "z/1", "z/2"], "prefixes": []}]}
+  },
+  {"name": "empty", "input": {"namespace": "app", "keys": [], "options": {}}, "expected": {"pages": [{"keys": [], "prefixes": []}]}},
+  {
+   "name": "nothing-with-prefix",
+   "input": {
+    "namespace": "app",
+    "keys": ["a/1", "a/2", "a/b/1", "a/b/2", "a/b/c/3", "a/c", "a0", "b", "a/", "a", "z/1", "z/2"],
+    "options": {"prefix": "q"}
+   },
+   "expected": {"pages": [{"keys": [], "prefixes": []}]}
+  },
+  {
+   "name": "pages-of-5",
+   "input": {
+    "namespace": "app",
+    "keys": ["a/1", "a/2", "a/b/1", "a/b/2", "a/b/c/3", "a/c", "a0", "b", "a/", "a", "z/1", "z/2"],
+    "options": {"limit": 5}
+   },
+   "expected": {
+    "pages": [
+     {"keys": ["a", "a/", "a/1", "a/2", "a/b/1"], "prefixes": [], "cursor": "eyJhIjoiYS9iLzEiLCJkIjoiIiwibiI6ImFwcCIsInAiOiIiLCJ2IjoxfQ"},
+     {"keys": ["a/b/2", "a/b/c/3", "a/c", "a0", "b"], "prefixes": [], "cursor": "eyJhIjoiYiIsImQiOiIiLCJuIjoiYXBwIiwicCI6IiIsInYiOjF9"},
+     {"keys": ["z/1", "z/2"], "prefixes": []}
+    ]
+   }
+  },
+  {
+   "name": "exact-page-has-no-cursor",
+   "input": {
+    "namespace": "app",
+    "keys": ["a/1", "a/2", "a/b/1", "a/b/2", "a/b/c/3", "a/c", "a0", "b", "a/", "a", "z/1", "z/2"],
+    "options": {"limit": 12}
+   },
+   "expected": {"pages": [{"keys": ["a", "a/", "a/1", "a/2", "a/b/1", "a/b/2", "a/b/c/3", "a/c", "a0", "b", "z/1", "z/2"], "prefixes": []}]}
+  },
+  {
+   "name": "one-below-exact",
+   "input": {
+    "namespace": "app",
+    "keys": ["a/1", "a/2", "a/b/1", "a/b/2", "a/b/c/3", "a/c", "a0", "b", "a/", "a", "z/1", "z/2"],
+    "options": {"limit": 11}
+   },
+   "expected": {
+    "pages": [
+     {
+      "keys": ["a", "a/", "a/1", "a/2", "a/b/1", "a/b/2", "a/b/c/3", "a/c", "a0", "b", "z/1"],
+      "prefixes": [],
+      "cursor": "eyJhIjoiei8xIiwiZCI6IiIsIm4iOiJhcHAiLCJwIjoiIiwidiI6MX0"
+     },
+     {"keys": ["z/2"], "prefixes": []}
+    ]
+   }
+  },
+  {
+   "name": "prefix",
+   "input": {
+    "namespace": "app",
+    "keys": ["a/1", "a/2", "a/b/1", "a/b/2", "a/b/c/3", "a/c", "a0", "b", "a/", "a", "z/1", "z/2"],
+    "options": {"prefix": "a/"}
+   },
+   "expected": {"pages": [{"keys": ["a/", "a/1", "a/2", "a/b/1", "a/b/2", "a/b/c/3", "a/c"], "prefixes": []}]}
+  },
+  {
+   "name": "prefix-equal-to-a-key",
+   "input": {
+    "namespace": "app",
+    "keys": ["a/1", "a/2", "a/b/1", "a/b/2", "a/b/c/3", "a/c", "a0", "b", "a/", "a", "z/1", "z/2"],
+    "options": {"prefix": "a/c"}
+   },
+   "expected": {"pages": [{"keys": ["a/c"], "prefixes": []}]}
+  },
+  {
+   "name": "delimiter-top-level",
+   "input": {
+    "namespace": "app",
+    "keys": ["a/1", "a/2", "a/b/1", "a/b/2", "a/b/c/3", "a/c", "a0", "b", "a/", "a", "z/1", "z/2"],
+    "options": {"delimiter": "/"}
+   },
+   "expected": {"pages": [{"keys": ["a", "a0", "b"], "prefixes": ["a/", "z/"]}]}
+  },
+  {
+   "name": "delimiter-pages-of-1",
+   "input": {
+    "namespace": "app",
+    "keys": ["a/1", "a/2", "a/b/1", "a/b/2", "a/b/c/3", "a/c", "a0", "b", "a/", "a", "z/1", "z/2"],
+    "options": {"delimiter": "/", "limit": 1}
+   },
+   "expected": {
+    "pages": [
+     {"keys": ["a"], "prefixes": [], "cursor": "eyJhIjoiYSIsImQiOiIvIiwibiI6ImFwcCIsInAiOiIiLCJ2IjoxfQ"},
+     {"keys": [], "prefixes": ["a/"], "cursor": "eyJhIjoiYS_0j7-_IiwiZCI6Ii8iLCJuIjoiYXBwIiwicCI6IiIsInYiOjF9"},
+     {"keys": ["a0"], "prefixes": [], "cursor": "eyJhIjoiYTAiLCJkIjoiLyIsIm4iOiJhcHAiLCJwIjoiIiwidiI6MX0"},
+     {"keys": ["b"], "prefixes": [], "cursor": "eyJhIjoiYiIsImQiOiIvIiwibiI6ImFwcCIsInAiOiIiLCJ2IjoxfQ"},
+     {"keys": [], "prefixes": ["z/"]}
+    ]
+   }
+  },
+  {
+   "name": "prefix-and-delimiter-pages-of-2",
+   "input": {
+    "namespace": "app",
+    "keys": ["a/1", "a/2", "a/b/1", "a/b/2", "a/b/c/3", "a/c", "a0", "b", "a/", "a", "z/1", "z/2"],
+    "options": {"prefix": "a/", "delimiter": "/", "limit": 2}
+   },
+   "expected": {
+    "pages": [
+     {"keys": ["a/", "a/1"], "prefixes": [], "cursor": "eyJhIjoiYS8xIiwiZCI6Ii8iLCJuIjoiYXBwIiwicCI6ImEvIiwidiI6MX0"},
+     {"keys": ["a/2"], "prefixes": ["a/b/"], "cursor": "eyJhIjoiYS9iL_SPv78iLCJkIjoiLyIsIm4iOiJhcHAiLCJwIjoiYS8iLCJ2IjoxfQ"},
+     {"keys": ["a/c"], "prefixes": []}
+    ]
+   }
+  },
+  {
+   "name": "prefix-without-its-slash",
+   "input": {
+    "namespace": "app",
+    "keys": ["a/1", "a/2", "a/b/1", "a/b/2", "a/b/c/3", "a/c", "a0", "b", "a/", "a", "z/1", "z/2"],
+    "options": {"prefix": "a", "delimiter": "/"}
+   },
+   "expected": {"pages": [{"keys": ["a", "a0"], "prefixes": ["a/"]}]}
+  },
+  {
+   "name": "long-delimiter",
+   "input": {"namespace": "app", "keys": ["x--1", "x--2", "x-3", "y--"], "options": {"delimiter": "--"}},
+   "expected": {"pages": [{"keys": ["x-3"], "prefixes": ["x--", "y--"]}]}
+  },
+  {
+   "name": "byte-order",
+   "input": {"namespace": "app", "keys": ["é", "é", "z", "～", "😀", "A", "a%b", "a_b", "aXb", "a\\b"], "options": {"limit": 4}},
+   "expected": {
+    "pages": [
+     {"keys": ["A", "a%b", "aXb", "a\\b"], "prefixes": [], "cursor": "eyJhIjoiYVxcYiIsImQiOiIiLCJuIjoiYXBwIiwicCI6IiIsInYiOjF9"},
+     {"keys": ["a_b", "é", "z", "é"], "prefixes": [], "cursor": "eyJhIjoiw6kiLCJkIjoiIiwibiI6ImFwcCIsInAiOiIiLCJ2IjoxfQ"},
+     {"keys": ["～", "😀"], "prefixes": []}
+    ]
+   }
+  },
+  {
+   "name": "prefix-is-not-a-pattern",
+   "input": {"namespace": "app", "keys": ["é", "é", "z", "～", "😀", "A", "a%b", "a_b", "aXb", "a\\b"], "options": {"prefix": "a_"}},
+   "expected": {"pages": [{"keys": ["a_b"], "prefixes": []}]}
+  },
+  {
+   "name": "prefix-percent",
+   "input": {"namespace": "app", "keys": ["é", "é", "z", "～", "😀", "A", "a%b", "a_b", "aXb", "a\\b"], "options": {"prefix": "a%"}},
+   "expected": {"pages": [{"keys": ["a%b"], "prefixes": []}]}
+  },
+  {
+   "name": "prefix-backslash",
+   "input": {"namespace": "app", "keys": ["é", "é", "z", "～", "😀", "A", "a%b", "a_b", "aXb", "a\\b"], "options": {"prefix": "a\\"}},
+   "expected": {"pages": [{"keys": ["a\\b"], "prefixes": []}]}
+  },
+  {
+   "name": "collapse-covers-the-highest-character",
+   "input": {"namespace": "app", "keys": ["a/􏿾", "a/􏿾􏿾", "a0"], "options": {"delimiter": "/", "limit": 1}},
+   "expected": {
+    "pages": [
+     {"keys": [], "prefixes": ["a/"], "cursor": "eyJhIjoiYS_0j7-_IiwiZCI6Ii8iLCJuIjoiYXBwIiwicCI6IiIsInYiOjF9"},
+     {"keys": ["a0"], "prefixes": []}
+    ]
+   }
+  },
+  {
+   "name": "limit-zero",
+   "input": {
+    "namespace": "app",
+    "keys": ["a/1", "a/2", "a/b/1", "a/b/2", "a/b/c/3", "a/c", "a0", "b", "a/", "a", "z/1", "z/2"],
+    "options": {"limit": 0}
+   },
+   "expected": {"error": "INVALID_ARGUMENT"}
+  },
+  {
+   "name": "limit-too-high",
+   "input": {
+    "namespace": "app",
+    "keys": ["a/1", "a/2", "a/b/1", "a/b/2", "a/b/c/3", "a/c", "a0", "b", "a/", "a", "z/1", "z/2"],
+    "options": {"limit": 1001}
+   },
+   "expected": {"error": "INVALID_ARGUMENT"}
+  }
+ ]
+}

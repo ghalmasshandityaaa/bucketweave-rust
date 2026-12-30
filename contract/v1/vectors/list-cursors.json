@@ -1,0 +1,157 @@
+{
+ "contractVersion": 1,
+ "name": "list-cursors",
+ "description": "Section 10. Kind `encode`: position to cursor. Kind `decode`: cursor used with a request.",
+ "cases": [
+  {
+   "name": "encode-plain",
+   "input": {"kind": "encode", "namespace": "app", "prefix": "", "delimiter": "", "after": "a/b.txt"},
+   "expected": {"cursor": "eyJhIjoiYS9iLnR4dCIsImQiOiIiLCJuIjoiYXBwIiwicCI6IiIsInYiOjF9"}
+  },
+  {
+   "name": "encode-prefix-and-delimiter",
+   "input": {"kind": "encode", "namespace": "app", "prefix": "a/", "delimiter": "/", "after": "a/b/􏿿"},
+   "expected": {"cursor": "eyJhIjoiYS9iL_SPv78iLCJkIjoiLyIsIm4iOiJhcHAiLCJwIjoiYS8iLCJ2IjoxfQ"}
+  },
+  {
+   "name": "encode-needs-url-safe-alphabet",
+   "input": {"kind": "encode", "namespace": "app", "prefix": "", "delimiter": "", "after": "߿߿>>>???"},
+   "expected": {"cursor": "eyJhIjoi37_fvz4-Pj8_PyIsImQiOiIiLCJuIjoiYXBwIiwicCI6IiIsInYiOjF9"}
+  },
+  {
+   "name": "encode-unicode",
+   "input": {"kind": "encode", "namespace": "app", "prefix": "é", "delimiter": "", "after": "é漢😀"},
+   "expected": {"cursor": "eyJhIjoiw6nmvKLwn5iAIiwiZCI6IiIsIm4iOiJhcHAiLCJwIjoiw6kiLCJ2IjoxfQ"}
+  },
+  {
+   "name": "decode-valid",
+   "input": {
+    "kind": "decode",
+    "cursor": "eyJhIjoiYS9iLnR4dCIsImQiOiIvIiwibiI6ImFwcCIsInAiOiJhLyIsInYiOjF9",
+    "namespace": "app",
+    "prefix": "a/",
+    "delimiter": "/"
+   },
+   "expected": {"after": "a/b.txt"}
+  },
+  {
+   "name": "decode-other-namespace",
+   "input": {
+    "kind": "decode",
+    "cursor": "eyJhIjoiYS9iLnR4dCIsImQiOiIvIiwibiI6ImFwcCIsInAiOiJhLyIsInYiOjF9",
+    "namespace": "app2",
+    "prefix": "a/",
+    "delimiter": "/"
+   },
+   "expected": {"error": "INVALID_CURSOR"}
+  },
+  {
+   "name": "decode-other-prefix",
+   "input": {
+    "kind": "decode",
+    "cursor": "eyJhIjoiYS9iLnR4dCIsImQiOiIvIiwibiI6ImFwcCIsInAiOiJhLyIsInYiOjF9",
+    "namespace": "app",
+    "prefix": "a",
+    "delimiter": "/"
+   },
+   "expected": {"error": "INVALID_CURSOR"}
+  },
+  {
+   "name": "decode-other-delimiter",
+   "input": {
+    "kind": "decode",
+    "cursor": "eyJhIjoiYS9iLnR4dCIsImQiOiIvIiwibiI6ImFwcCIsInAiOiJhLyIsInYiOjF9",
+    "namespace": "app",
+    "prefix": "a/",
+    "delimiter": ""
+   },
+   "expected": {"error": "INVALID_CURSOR"}
+  },
+  {
+   "name": "decode-not-base64",
+   "input": {"kind": "decode", "cursor": "***", "namespace": "app", "prefix": "a/", "delimiter": "/"},
+   "expected": {"error": "INVALID_CURSOR"}
+  },
+  {
+   "name": "decode-not-json",
+   "input": {"kind": "decode", "cursor": "ew", "namespace": "app", "prefix": "a/", "delimiter": "/"},
+   "expected": {"error": "INVALID_CURSOR"}
+  },
+  {
+   "name": "decode-truncated",
+   "input": {
+    "kind": "decode",
+    "cursor": "eyJhIjoiYS9iLnR4dCIsImQiOiIvIiwibiI6ImFwcCIsInAiOiJhLyIsInYiO",
+    "namespace": "app",
+    "prefix": "a/",
+    "delimiter": "/"
+   },
+   "expected": {"error": "INVALID_CURSOR"}
+  },
+  {
+   "name": "decode-padded",
+   "input": {
+    "kind": "decode",
+    "cursor": "eyJhIjoiYS9iLnR4dCIsImQiOiIvIiwibiI6ImFwcCIsInAiOiJhLyIsInYiOjF9====",
+    "namespace": "app",
+    "prefix": "a/",
+    "delimiter": "/"
+   },
+   "expected": {"error": "INVALID_CURSOR"}
+  },
+  {
+   "name": "decode-other-version",
+   "input": {
+    "kind": "decode",
+    "cursor": "eyJhIjoiYS9iIiwiZCI6Ii8iLCJuIjoiYXBwIiwicCI6ImEvIiwidiI6Mn0",
+    "namespace": "app",
+    "prefix": "a/",
+    "delimiter": "/"
+   },
+   "expected": {"error": "INVALID_CURSOR"}
+  },
+  {
+   "name": "decode-extra-field",
+   "input": {
+    "kind": "decode",
+    "cursor": "eyJhIjoiYS9iIiwiZCI6Ii8iLCJuIjoiYXBwIiwicCI6ImEvIiwidiI6MSwieCI6MX0",
+    "namespace": "app",
+    "prefix": "a/",
+    "delimiter": "/"
+   },
+   "expected": {"error": "INVALID_CURSOR"}
+  },
+  {
+   "name": "decode-missing-field",
+   "input": {"kind": "decode", "cursor": "eyJkIjoiLyIsIm4iOiJhcHAiLCJwIjoiYS8iLCJ2IjoxfQ", "namespace": "app", "prefix": "a/", "delimiter": "/"},
+   "expected": {"error": "INVALID_CURSOR"}
+  },
+  {
+   "name": "decode-position-not-a-string",
+   "input": {
+    "kind": "decode",
+    "cursor": "eyJhIjo1LCJkIjoiLyIsIm4iOiJhcHAiLCJwIjoiYS8iLCJ2IjoxfQ",
+    "namespace": "app",
+    "prefix": "a/",
+    "delimiter": "/"
+   },
+   "expected": {"error": "INVALID_CURSOR"}
+  },
+  {
+   "name": "decode-not-canonical",
+   "input": {
+    "kind": "decode",
+    "cursor": "eyJhIjogImEvYiIsImQiOiIvIiwibiI6ImFwcCIsInAiOiJhLyIsInYiOjF9",
+    "namespace": "app",
+    "prefix": "a/",
+    "delimiter": "/"
+   },
+   "expected": {"error": "INVALID_CURSOR"}
+  },
+  {
+   "name": "decode-array",
+   "input": {"kind": "decode", "cursor": "W10", "namespace": "app", "prefix": "a/", "delimiter": "/"},
+   "expected": {"error": "INVALID_CURSOR"}
+  }
+ ]
+}

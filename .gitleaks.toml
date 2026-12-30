@@ -1,0 +1,14 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Hashes and made-up keys of the test cases"
+paths = ['''(^|/)contract/v1/vectors/''']
+
+[[allowlists]]
+description = "The public development account of Azurite"
+regexes = ['''^Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==$''']
+
+[[allowlists]]
+description = "A key pair made for the tests of the Google signature; it opens nothing"
+paths = ['''^(.*/)?src/tests/google-test-key\.pem$''']

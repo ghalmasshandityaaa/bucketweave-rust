@@ -1,0 +1,101 @@
+CREATE TABLE IF NOT EXISTS bucketweave_migrations (
+    id         VARCHAR(64) NOT NULL,
+    checksum   VARCHAR(64) NOT NULL,
+    applied_at BIGINT NOT NULL,
+    min_reader BIGINT NOT NULL,
+    min_writer BIGINT NOT NULL,
+    PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_bin;
+--;;
+CREATE TABLE IF NOT EXISTS bucketweave_routes (
+    namespace        VARBINARY(63) NOT NULL,
+    logical_key      VARBINARY(1024) NOT NULL,
+    state            VARCHAR(16) NOT NULL,
+    revision         BIGINT NOT NULL,
+    generation       VARCHAR(32) NOT NULL,
+    provider_id      VARCHAR(63) NOT NULL,
+    target_fp        VARCHAR(64) NOT NULL,
+    physical_key     VARBINARY(1024) NOT NULL,
+    provider_version TEXT,
+    ownership        VARCHAR(8) NOT NULL,
+    size             BIGINT NOT NULL,
+    stored_size      BIGINT NOT NULL,
+    sha256           VARCHAR(64),
+    etag             TEXT,
+    content_type     TEXT NOT NULL,
+    metadata         MEDIUMTEXT NOT NULL,
+    tags             MEDIUMTEXT NOT NULL,
+    transform        MEDIUMTEXT,
+    copies           BIGINT NOT NULL,
+    policy_revision  VARCHAR(128) NOT NULL,
+    created_at       BIGINT NOT NULL,
+    updated_at       BIGINT NOT NULL,
+    PRIMARY KEY (namespace, logical_key),
+    KEY bucketweave_routes_target (target_fp, physical_key),
+    KEY bucketweave_routes_state (state, updated_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_bin;
+--;;
+CREATE TABLE IF NOT EXISTS bucketweave_transfers (
+    id               VARCHAR(32) NOT NULL,
+    namespace        VARBINARY(63) NOT NULL,
+    logical_key      VARBINARY(1024) NOT NULL,
+    kind             VARCHAR(16) NOT NULL,
+    state            VARCHAR(16) NOT NULL,
+    generation       VARCHAR(32) NOT NULL,
+    base_revision    BIGINT NOT NULL,
+    provider_id      VARCHAR(63) NOT NULL,
+    target_fp        VARCHAR(64) NOT NULL,
+    physical_key     VARBINARY(1024) NOT NULL,
+    staging_key      VARBINARY(1024),
+    provider_version TEXT,
+    remote_upload_id TEXT,
+    part_size        BIGINT,
+    size             BIGINT NOT NULL,
+    stored_size      BIGINT NOT NULL,
+    sha256           VARCHAR(64),
+    etag             TEXT,
+    content_type     TEXT NOT NULL,
+    metadata         MEDIUMTEXT NOT NULL,
+    tags             MEDIUMTEXT NOT NULL,
+    transform        MEDIUMTEXT,
+    caller_scope     VARCHAR(64),
+    idem_key         VARCHAR(64),
+    idem_fp          VARCHAR(64),
+    charges          MEDIUMTEXT NOT NULL,
+    attempt          BIGINT NOT NULL,
+    lease_owner      VARCHAR(64),
+    lease_until      BIGINT NOT NULL,
+    fence            BIGINT NOT NULL,
+    expires_at       BIGINT,
+    next_at          BIGINT NOT NULL,
+    final_after      BIGINT,
+    last_error       VARCHAR(64),
+    result           MEDIUMTEXT,
+    policy_revision  VARCHAR(128) NOT NULL,
+    created_at       BIGINT NOT NULL,
+    updated_at       BIGINT NOT NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY bucketweave_transfers_idem (namespace, idem_key),
+    KEY bucketweave_transfers_due (state, next_at),
+    KEY bucketweave_transfers_key (namespace, logical_key),
+    KEY bucketweave_transfers_target (target_fp, state)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_bin;
+--;;
+CREATE TABLE IF NOT EXISTS bucketweave_usage (
+    scope      VARCHAR(63) NOT NULL,
+    metric     VARCHAR(32) NOT NULL,
+    window_id  VARCHAR(32) NOT NULL,
+    reserved   BIGINT NOT NULL,
+    committed  BIGINT NOT NULL,
+    updated_at BIGINT NOT NULL,
+    PRIMARY KEY (scope, metric, window_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_bin;
+--;;
+CREATE TABLE IF NOT EXISTS bucketweave_cursors (
+    namespace  VARBINARY(63) NOT NULL,
+    name       VARCHAR(190) NOT NULL,
+    value      TEXT NOT NULL,
+    revision   BIGINT NOT NULL,
+    updated_at BIGINT NOT NULL,
+    PRIMARY KEY (namespace, name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_bin;

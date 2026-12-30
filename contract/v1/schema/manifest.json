@@ -1,0 +1,83 @@
+{
+ "contractVersion": 1,
+ "schemaVersion": 1,
+ "migrations": [
+  {
+   "id": "0001_core",
+   "feature": "core",
+   "minReader": 1,
+   "minWriter": 1,
+   "files": {
+    "sqlite": {"file": "sqlite/0001_core.sql", "sha256": "39507921f38f76402056a2e664ff6e6e58278bf5199297de60ecaef06fd777c9"},
+    "postgres": {"file": "postgres/0001_core.sql", "sha256": "11635e91bd8f5de06d075e04b151bac940bb9b3fa5fe82b4a41abfc1113e8daf"},
+    "mysql": {"file": "mysql/0001_core.sql", "sha256": "4a358820f396669d66ffae5c270d2e75b3d2ad1a04b27d5b96f9c3c9e518aeb7"}
+   }
+  },
+  {
+   "id": "0002_versions",
+   "feature": "versions",
+   "minReader": 1,
+   "minWriter": 1,
+   "files": {
+    "sqlite": {"file": "sqlite/0002_versions.sql", "sha256": "cadb093b8ec2d95094af3f54ced96017f001d1af7756e8e6f9aae354f9f11afa"},
+    "postgres": {"file": "postgres/0002_versions.sql", "sha256": "9715c9e3bebba2b3bd53f5fbd37ee9a6cce975fe8e7545a07bc909a431c9b284"},
+    "mysql": {"file": "mysql/0002_versions.sql", "sha256": "0dbac2dec7954f1137b6167c7990e020f70ffd528137ad07898224e5c336fcf0"}
+   }
+  },
+  {
+   "id": "0003_replicas",
+   "feature": "replicas",
+   "minReader": 1,
+   "minWriter": 1,
+   "files": {
+    "sqlite": {"file": "sqlite/0003_replicas.sql", "sha256": "df9008798550f32306e349e3afdc3cc55df9c55157a1aec838256a4f9d420818"},
+    "postgres": {"file": "postgres/0003_replicas.sql", "sha256": "b5a0ca7ebf8808b9caffba25daa0ef2164dcd623d76bd4bc774c0645e4947655"},
+    "mysql": {"file": "mysql/0003_replicas.sql", "sha256": "cee87d4e7bc7072c6de067fa27a3a69da047b3387786c66b1740f7f23b881a0d"}
+   }
+  },
+  {
+   "id": "0004_parts",
+   "feature": "parts",
+   "minReader": 1,
+   "minWriter": 1,
+   "files": {
+    "sqlite": {"file": "sqlite/0004_parts.sql", "sha256": "7c60c55b55510b6ca155a68d1bcc018074df914375cb0b000afc336f6e51993d"},
+    "postgres": {"file": "postgres/0004_parts.sql", "sha256": "2e7cf8018767cbf70e6588a072bdc9312d13fb7ad23033da9300a69161acb137"},
+    "mysql": {"file": "mysql/0004_parts.sql", "sha256": "85039ad019a06c7086562ff0714aec1df61f7740826f6948c02e61fd20a960a3"}
+   }
+  },
+  {
+   "id": "0005_jobs",
+   "feature": "jobs",
+   "minReader": 1,
+   "minWriter": 1,
+   "files": {
+    "sqlite": {"file": "sqlite/0005_jobs.sql", "sha256": "89790488e51c0bda185808b5e6c393134d910fc70464f7eadd3da4122a28fb3c"},
+    "postgres": {"file": "postgres/0005_jobs.sql", "sha256": "df53399e3d278eeced28bb449c1ff24ee310c479c849843482535aaf0aacba5f"},
+    "mysql": {"file": "mysql/0005_jobs.sql", "sha256": "da7b718821ce916350a8f9e6aa487bc1a47d39944499ad32511e092f663c56fe"}
+   }
+  },
+  {
+   "id": "0006_outbox",
+   "feature": "outbox",
+   "minReader": 1,
+   "minWriter": 1,
+   "files": {
+    "sqlite": {"file": "sqlite/0006_outbox.sql", "sha256": "46355fd1e0e9650dc2f40238636f0cf7a3a129400acabe1b13a8a73a9ecac801"},
+    "postgres": {"file": "postgres/0006_outbox.sql", "sha256": "476f77307a70bc71e94c17d6e5a3d735b864f36f9cf425b019134737de5b5b1b"},
+    "mysql": {"file": "mysql/0006_outbox.sql", "sha256": "aaa5a084c10d595c673fcbdd830ec1991511594ff23097ce873a5f31680a53fc"}
+   }
+  },
+  {
+   "id": "0007_audit",
+   "feature": "audit",
+   "minReader": 1,
+   "minWriter": 1,
+   "files": {
+    "sqlite": {"file": "sqlite/0007_audit.sql", "sha256": "55e4f05c2423be3b54d3896fb2d682aed7457fe59a733c31213d3ba679b993e4"},
+    "postgres": {"file": "postgres/0007_audit.sql", "sha256": "07d0fda5ddf7d741a48f367055c5d38be7bb48d7092a539a809b2191edfcd5ab"},
+    "mysql": {"file": "mysql/0007_audit.sql", "sha256": "b677b199f44c8b8453040a2bb1fc59e370399134783f9b0f43ab2b96539f91aa"}
+   }
+  }
+ ]
+}

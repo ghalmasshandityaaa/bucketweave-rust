@@ -1,0 +1,152 @@
+{
+ "contractVersion": 1,
+ "name": "open-locks",
+ "description": "Section 5.4, order of the cursor rows at open. The README describes the fields.",
+ "cases": [
+  {
+   "name": "one-provider",
+   "input": {
+    "namespace": "app",
+    "providers": [{"id": "r2_a", "driver": "s3", "endpoint": "https://r2_a.example.com", "region": "auto", "bucket": "media"}],
+    "addsFeature": false
+   },
+   "expected": {
+    "locks": [
+     ["", "meta:group:r2_a"],
+     ["", "meta:place:6b75ddeef5108a0e85edc74a148130529b5c398881c34fea1e5d70d3fbf033a8"],
+     ["app", "meta:scope:6b75ddeef5108a0e85edc74a148130529b5c398881c34fea1e5d70d3fbf033a8"],
+     ["app", "meta:target:r2_a"]
+    ]
+   }
+  },
+  {
+   "name": "bytes-decide-not-config-order",
+   "input": {
+    "namespace": "app",
+    "providers": [
+     {"id": "r2_a", "driver": "s3", "endpoint": "https://r2_a.example.com", "region": "auto", "bucket": "media"},
+     {"id": "r2-b", "driver": "s3", "endpoint": "https://r2-b.example.com", "region": "auto", "bucket": "media", "billingGroup": "shared"},
+     {"id": "r2", "driver": "s3", "endpoint": "https://r2.example.com", "region": "auto", "bucket": "media", "billingGroup": "shared"}
+    ],
+    "addsFeature": false
+   },
+   "expected": {
+    "locks": [
+     ["", "meta:group:r2_a"],
+     ["", "meta:group:shared"],
+     ["", "meta:place:49a96e9fced8e486b3d8638e9953593050a784a9d5dcfbb778a5420e2e7304f2"],
+     ["", "meta:place:5fb755e563160a557468b4b06f02acd5c650300c0ff26a6a5f20583e70bce948"],
+     ["", "meta:place:6b75ddeef5108a0e85edc74a148130529b5c398881c34fea1e5d70d3fbf033a8"],
+     ["app", "meta:scope:49a96e9fced8e486b3d8638e9953593050a784a9d5dcfbb778a5420e2e7304f2"],
+     ["app", "meta:scope:5fb755e563160a557468b4b06f02acd5c650300c0ff26a6a5f20583e70bce948"],
+     ["app", "meta:scope:6b75ddeef5108a0e85edc74a148130529b5c398881c34fea1e5d70d3fbf033a8"],
+     ["app", "meta:target:r2"],
+     ["app", "meta:target:r2-b"],
+     ["app", "meta:target:r2_a"]
+    ]
+   }
+  },
+  {
+   "name": "same-rows-from-another-config-order",
+   "input": {
+    "namespace": "app",
+    "providers": [
+     {"id": "r2", "driver": "s3", "endpoint": "https://r2.example.com", "region": "auto", "bucket": "media", "billingGroup": "shared"},
+     {"id": "r2_a", "driver": "s3", "endpoint": "https://r2_a.example.com", "region": "auto", "bucket": "media"},
+     {"id": "r2-b", "driver": "s3", "endpoint": "https://r2-b.example.com", "region": "auto", "bucket": "media", "billingGroup": "shared"}
+    ],
+    "addsFeature": false
+   },
+   "expected": {
+    "locks": [
+     ["", "meta:group:r2_a"],
+     ["", "meta:group:shared"],
+     ["", "meta:place:49a96e9fced8e486b3d8638e9953593050a784a9d5dcfbb778a5420e2e7304f2"],
+     ["", "meta:place:5fb755e563160a557468b4b06f02acd5c650300c0ff26a6a5f20583e70bce948"],
+     ["", "meta:place:6b75ddeef5108a0e85edc74a148130529b5c398881c34fea1e5d70d3fbf033a8"],
+     ["app", "meta:scope:49a96e9fced8e486b3d8638e9953593050a784a9d5dcfbb778a5420e2e7304f2"],
+     ["app", "meta:scope:5fb755e563160a557468b4b06f02acd5c650300c0ff26a6a5f20583e70bce948"],
+     ["app", "meta:scope:6b75ddeef5108a0e85edc74a148130529b5c398881c34fea1e5d70d3fbf033a8"],
+     ["app", "meta:target:r2"],
+     ["app", "meta:target:r2-b"],
+     ["app", "meta:target:r2_a"]
+    ]
+   }
+  },
+  {
+   "name": "with-a-new-feature",
+   "input": {
+    "namespace": "app",
+    "providers": [{"id": "r2-b", "driver": "s3", "endpoint": "https://r2-b.example.com", "region": "auto", "bucket": "media", "billingGroup": "shared"}],
+    "addsFeature": true
+   },
+   "expected": {
+    "locks": [
+     ["", "meta:group:shared"],
+     ["", "meta:place:5fb755e563160a557468b4b06f02acd5c650300c0ff26a6a5f20583e70bce948"],
+     ["app", "meta:features"],
+     ["app", "meta:scope:5fb755e563160a557468b4b06f02acd5c650300c0ff26a6a5f20583e70bce948"],
+     ["app", "meta:target:r2-b"]
+    ]
+   }
+  },
+  {
+   "name": "disabled-is-left-out",
+   "input": {
+    "namespace": "app",
+    "providers": [
+     {"id": "r2_a", "driver": "s3", "endpoint": "https://r2_a.example.com", "region": "auto", "bucket": "media"},
+     {"id": "r2-b", "mode": "disabled"}
+    ],
+    "addsFeature": false
+   },
+   "expected": {
+    "locks": [
+     ["", "meta:group:r2_a"],
+     ["", "meta:place:6b75ddeef5108a0e85edc74a148130529b5c398881c34fea1e5d70d3fbf033a8"],
+     ["app", "meta:scope:6b75ddeef5108a0e85edc74a148130529b5c398881c34fea1e5d70d3fbf033a8"],
+     ["app", "meta:target:r2_a"]
+    ]
+   }
+  },
+  {
+   "name": "read-only-counts",
+   "input": {
+    "namespace": "app",
+    "providers": [{"id": "r2_a", "driver": "s3", "endpoint": "https://r2_a.example.com", "region": "auto", "bucket": "media", "mode": "read-only"}],
+    "addsFeature": false
+   },
+   "expected": {
+    "locks": [
+     ["", "meta:group:r2_a"],
+     ["", "meta:place:6b75ddeef5108a0e85edc74a148130529b5c398881c34fea1e5d70d3fbf033a8"],
+     ["app", "meta:scope:6b75ddeef5108a0e85edc74a148130529b5c398881c34fea1e5d70d3fbf033a8"],
+     ["app", "meta:target:r2_a"]
+    ]
+   }
+  },
+  {
+   "name": "two-prefixes-in-one-bucket",
+   "input": {
+    "namespace": "app",
+    "providers": [
+     {"id": "r2_a", "driver": "s3", "endpoint": "https://r2_a.example.com", "region": "auto", "bucket": "media"},
+     {"id": "r2-c", "driver": "s3", "endpoint": "https://r2_a.example.com", "region": "auto", "bucket": "media", "managedPrefix": "other"}
+    ],
+    "addsFeature": false
+   },
+   "expected": {
+    "locks": [
+     ["", "meta:group:r2-c"],
+     ["", "meta:group:r2_a"],
+     ["", "meta:place:315fdea937081fdf41b48be1c626551182bbc376958ccdfb6bcf14ab80949f5c"],
+     ["", "meta:place:6b75ddeef5108a0e85edc74a148130529b5c398881c34fea1e5d70d3fbf033a8"],
+     ["app", "meta:scope:315fdea937081fdf41b48be1c626551182bbc376958ccdfb6bcf14ab80949f5c"],
+     ["app", "meta:scope:6b75ddeef5108a0e85edc74a148130529b5c398881c34fea1e5d70d3fbf033a8"],
+     ["app", "meta:target:r2-c"],
+     ["app", "meta:target:r2_a"]
+    ]
+   }
+  }
+ ]
+}

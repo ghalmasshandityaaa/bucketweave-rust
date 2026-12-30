@@ -1,0 +1,60 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "urn:bucketweave:v1:ticket",
+ "title": "Upload ticket",
+ "description": "What presignPut gives to the client that uploads.",
+ "type": "object",
+ "properties": {
+  "uploadId": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{32}$"
+  },
+  "method": {
+   "const": "PUT"
+  },
+  "url": {
+   "type": "string",
+   "pattern": "^https?://",
+   "description": "A credential until expiresAt. Never log it"
+  },
+  "headers": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string"
+   },
+   "description": "Send exactly these. The browser adds content-length and host itself"
+  },
+  "signedConstraints": {
+   "type": "object",
+   "properties": {
+    "contentLength": {
+     "type": "string",
+     "pattern": "^(0|[1-9][0-9]*)$"
+    }
+   },
+   "required": [
+    "contentLength"
+   ],
+   "additionalProperties": false
+  },
+  "expiresAt": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "Milliseconds since the epoch, UTC"
+  },
+  "maxBytes": {
+   "type": "string",
+   "pattern": "^(0|[1-9][0-9]*)$"
+  }
+ },
+ "required": [
+  "uploadId",
+  "method",
+  "url",
+  "headers",
+  "signedConstraints",
+  "expiresAt",
+  "maxBytes"
+ ],
+ "additionalProperties": false
+}

@@ -1,0 +1,189 @@
+{
+ "contractVersion": 1,
+ "name": "fingerprints",
+ "description": "Section 2, endpoint normalisation, target fingerprint and place (the same for two targets in one bucket).",
+ "cases": [
+  {
+   "name": "plain",
+   "input": {"driver": "s3", "endpoint": "https://s3.example.com", "region": "eu-1", "bucket": "media", "managedPrefix": "bw1"},
+   "expected": {
+    "endpoint": "https://s3.example.com",
+    "fingerprint": "4cb283c04ebb9004f240b87ee7f8529c11edb594ec78f2e24a0d623915fb6cac",
+    "place": "af64c3d4317ea04971719e39a7e543baeff01319d52c043cc6d5c8bbf923192b"
+   }
+  },
+  {
+   "name": "upper-case-scheme-and-host",
+   "input": {"driver": "s3", "endpoint": "HTTPS://S3.Example.COM", "region": "eu-1", "bucket": "media", "managedPrefix": "bw1"},
+   "expected": {
+    "endpoint": "https://s3.example.com",
+    "fingerprint": "4cb283c04ebb9004f240b87ee7f8529c11edb594ec78f2e24a0d623915fb6cac",
+    "place": "af64c3d4317ea04971719e39a7e543baeff01319d52c043cc6d5c8bbf923192b"
+   }
+  },
+  {
+   "name": "default-port",
+   "input": {"driver": "s3", "endpoint": "https://s3.example.com:443", "region": "eu-1", "bucket": "media", "managedPrefix": "bw1"},
+   "expected": {
+    "endpoint": "https://s3.example.com",
+    "fingerprint": "4cb283c04ebb9004f240b87ee7f8529c11edb594ec78f2e24a0d623915fb6cac",
+    "place": "af64c3d4317ea04971719e39a7e543baeff01319d52c043cc6d5c8bbf923192b"
+   }
+  },
+  {
+   "name": "trailing-slashes",
+   "input": {"driver": "s3", "endpoint": "https://s3.example.com//", "region": "eu-1", "bucket": "media", "managedPrefix": "bw1"},
+   "expected": {
+    "endpoint": "https://s3.example.com",
+    "fingerprint": "4cb283c04ebb9004f240b87ee7f8529c11edb594ec78f2e24a0d623915fb6cac",
+    "place": "af64c3d4317ea04971719e39a7e543baeff01319d52c043cc6d5c8bbf923192b"
+   }
+  },
+  {
+   "name": "other-port-kept",
+   "input": {"driver": "s3", "endpoint": "https://s3.example.com:8443", "region": "eu-1", "bucket": "media", "managedPrefix": "bw1"},
+   "expected": {
+    "endpoint": "https://s3.example.com:8443",
+    "fingerprint": "716b1a4c4a87cd27af13881c799209ce42071e1fd80efc05fc51a4163490f232",
+    "place": "e3aa6476e31c3fa4c4fe0b865705075d42e78a3c40422ddef2dae8724bedf9ec"
+   }
+  },
+  {
+   "name": "http-default-port",
+   "input": {"driver": "s3", "endpoint": "http://127.0.0.1:80/", "region": "eu-1", "bucket": "media", "managedPrefix": "bw1"},
+   "expected": {
+    "endpoint": "http://127.0.0.1",
+    "fingerprint": "cfb4cc1d53ca686022b35d2ad8edff2c1f96ba6ef5d8f4ce307f570b809cc436",
+    "place": "bc163d7c262c134c22aa3a03e6ea39a8b6ccff375d21899fee338077de4da6d8"
+   }
+  },
+  {
+   "name": "http-port-443-kept",
+   "input": {"driver": "s3", "endpoint": "http://127.0.0.1:443", "region": "eu-1", "bucket": "media", "managedPrefix": "bw1"},
+   "expected": {
+    "endpoint": "http://127.0.0.1:443",
+    "fingerprint": "44734f1a49fea0ecd326c61e74c27e71de339d3fe8f598f20e4fb7bdce0242a7",
+    "place": "4a199a1cd9c37a468e75316882ce22660ea77313cabb536e861e517a622408a9"
+   }
+  },
+  {
+   "name": "path-kept-case-sensitive",
+   "input": {"driver": "s3", "endpoint": "https://X.storage.example.co/Storage/v1/s3/", "region": "eu-1", "bucket": "media", "managedPrefix": "bw1"},
+   "expected": {
+    "endpoint": "https://x.storage.example.co/Storage/v1/s3",
+    "fingerprint": "c9c6f41c96a92aa33ffa16132320487e2785b7824415af700a147db27daa4f35",
+    "place": "d34a0339f555e9c4ac25f77ef43943397dca2788fccb583414610ff97f25fcdf"
+   }
+  },
+  {
+   "name": "path-not-decoded",
+   "input": {"driver": "s3", "endpoint": "https://s3.example.com/a%2Fb//c", "region": "eu-1", "bucket": "media", "managedPrefix": "bw1"},
+   "expected": {
+    "endpoint": "https://s3.example.com/a%2Fb//c",
+    "fingerprint": "5dd2ca26024b1b6c40fb924048c19bd18ecfb1d75bf9d259f105ada118039c26",
+    "place": "cae0482ddc465ec254a63c95c35ad8e9f5af73e26c441fa75178c90d6e423006"
+   }
+  },
+  {
+   "name": "ipv6",
+   "input": {"driver": "s3", "endpoint": "http://[2001:DB8::1]:9000", "region": "eu-1", "bucket": "media", "managedPrefix": "bw1"},
+   "expected": {
+    "endpoint": "http://[2001:db8::1]:9000",
+    "fingerprint": "a1609257f1bac93735d82a56d1ffd4b333b9622dbabb91ab89e11e045edb694c",
+    "place": "80e7f058b1aa93b545d530a8470446dac37a208bc9bcda0498d61989961eee91"
+   }
+  },
+  {
+   "name": "bucket-case-matters",
+   "input": {"driver": "s3", "endpoint": "https://s3.example.com", "region": "eu-1", "bucket": "Media", "managedPrefix": "bw1"},
+   "expected": {
+    "endpoint": "https://s3.example.com",
+    "fingerprint": "572cf6161467974ad3855eb8108ff6febadd0827c95eee8afdb59531d4b0ad6d",
+    "place": "a34861e01dedaf0237d3869c4d989bdc1fb11ed21c6cb80843b60f9c2285d8f0"
+   }
+  },
+  {
+   "name": "region-empty",
+   "input": {"driver": "s3", "endpoint": "https://s3.example.com", "region": "", "bucket": "media", "managedPrefix": "bw1"},
+   "expected": {
+    "endpoint": "https://s3.example.com",
+    "fingerprint": "bfd02c28fb99a1be057909b6a9ce008b95e7c017e2abc35f9dae2c70bc9d82cb",
+    "place": "af64c3d4317ea04971719e39a7e543baeff01319d52c043cc6d5c8bbf923192b"
+   }
+  },
+  {
+   "name": "region-not-normalised",
+   "input": {"driver": "s3", "endpoint": "https://s3.example.com", "region": "EU-1", "bucket": "media", "managedPrefix": "bw1"},
+   "expected": {
+    "endpoint": "https://s3.example.com",
+    "fingerprint": "eec9adc4bf6469d9f6696ddb46530288d39ea686c36ea8327274e921e08057af",
+    "place": "af64c3d4317ea04971719e39a7e543baeff01319d52c043cc6d5c8bbf923192b"
+   }
+  },
+  {
+   "name": "other-prefix",
+   "input": {"driver": "s3", "endpoint": "https://s3.example.com", "region": "eu-1", "bucket": "media", "managedPrefix": "bw2"},
+   "expected": {
+    "endpoint": "https://s3.example.com",
+    "fingerprint": "b0af20ac4f3a1f39641de892b6d810c9b1f18b7f7dab6f2366f87fa2bc13666a",
+    "place": "af64c3d4317ea04971719e39a7e543baeff01319d52c043cc6d5c8bbf923192b"
+   }
+  },
+  {
+   "name": "other-region",
+   "input": {"driver": "s3", "endpoint": "https://s3.example.com", "region": "auto", "bucket": "media", "managedPrefix": "bw1"},
+   "expected": {
+    "endpoint": "https://s3.example.com",
+    "fingerprint": "ecab31db33b396eb756bbe23286c1083786dd89386992711945d2f9016de9ba2",
+    "place": "af64c3d4317ea04971719e39a7e543baeff01319d52c043cc6d5c8bbf923192b"
+   }
+  },
+  {
+   "name": "other-bucket",
+   "input": {"driver": "s3", "endpoint": "https://s3.example.com", "region": "eu-1", "bucket": "media2", "managedPrefix": "bw1"},
+   "expected": {
+    "endpoint": "https://s3.example.com",
+    "fingerprint": "69f2cb12fd7f3df91886d112676326ff29302bb075d7f027180ea68a2e16aee6",
+    "place": "7e2044a634e79d599e485b8704f0c1b781477dff4f8cf78996cb360ee0f10249"
+   }
+  },
+  {
+   "name": "driver-gcs",
+   "input": {"driver": "gcs", "endpoint": "https://storage.googleapis.com", "region": "eu-1", "bucket": "media", "managedPrefix": "bw1"},
+   "expected": {
+    "endpoint": "https://storage.googleapis.com",
+    "fingerprint": "ff1e2128fb9c20f1c68594dfa104a4c2370763cd42df862f5cbfbc1255963106",
+    "place": "b3c037fa540615e5ab6ea510301cfa85c5c88029bfda5c95c2ea0a5a3a864c87"
+   }
+  },
+  {
+   "name": "driver-fs",
+   "input": {"driver": "fs", "endpoint": "file:///var/lib/Files/", "region": "", "bucket": "", "managedPrefix": "bw1"},
+   "expected": {
+    "endpoint": "file:///var/lib/Files",
+    "fingerprint": "513b844197ca27af550f3e651174e4de768c533bb1724958d9c609190677ec6d",
+    "place": "e67753a6fbcfee11433a98843dfd2ea1b881a5bef03c3e2939bd568734cc0717"
+   }
+  },
+  {
+   "name": "query-refused",
+   "input": {"driver": "s3", "endpoint": "https://s3.example.com/?x=1", "region": "eu-1", "bucket": "media", "managedPrefix": "bw1"},
+   "expected": {"error": "INVALID_CONFIG"}
+  },
+  {
+   "name": "fragment-refused",
+   "input": {"driver": "s3", "endpoint": "https://s3.example.com/#x", "region": "eu-1", "bucket": "media", "managedPrefix": "bw1"},
+   "expected": {"error": "INVALID_CONFIG"}
+  },
+  {
+   "name": "user-info-refused",
+   "input": {"driver": "s3", "endpoint": "https://user@s3.example.com", "region": "eu-1", "bucket": "media", "managedPrefix": "bw1"},
+   "expected": {"error": "INVALID_CONFIG"}
+  },
+  {
+   "name": "no-scheme-refused",
+   "input": {"driver": "s3", "endpoint": "s3.example.com", "region": "eu-1", "bucket": "media", "managedPrefix": "bw1"},
+   "expected": {"error": "INVALID_CONFIG"}
+  }
+ ]
+}

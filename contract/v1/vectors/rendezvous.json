@@ -1,0 +1,43 @@
+{
+ "contractVersion": 1,
+ "name": "rendezvous",
+ "description": "Section 8.2, rendezvous score as an unsigned 64-bit integer.",
+ "cases": [
+  {"name": "plain", "input": {"namespace": "app", "key": "a/b.txt", "id": "r2", "weight": 1}, "expected": {"score": "14666218699225477215"}},
+  {
+   "name": "other-provider",
+   "input": {"namespace": "app", "key": "a/b.txt", "id": "b2", "weight": 1},
+   "expected": {"score": "10305683077223989670"}
+  },
+  {
+   "name": "other-key",
+   "input": {"namespace": "app", "key": "a/c.txt", "id": "r2", "weight": 1},
+   "expected": {"score": "18186031191869871741"}
+  },
+  {
+   "name": "weight-2",
+   "input": {"namespace": "app", "key": "a/b.txt", "id": "r2", "weight": 2},
+   "expected": {"score": "14666218699225477215"}
+  },
+  {
+   "name": "weight-10",
+   "input": {"namespace": "app", "key": "a/b.txt", "id": "r2", "weight": 10},
+   "expected": {"score": "15756607721780619680"}
+  },
+  {
+   "name": "weight-100",
+   "input": {"namespace": "app", "key": "a/b.txt", "id": "r2", "weight": 100},
+   "expected": {"score": "17548672274096789464"}
+  },
+  {
+   "name": "unicode-key",
+   "input": {"namespace": "app", "key": "é/漢/😀", "id": "r2", "weight": 3},
+   "expected": {"score": "17189906125151706655"}
+  },
+  {
+   "name": "key-with-newline",
+   "input": {"namespace": "app", "key": "a\nb", "id": "r2", "weight": 1},
+   "expected": {"score": "9847300467382801946"}
+  }
+ ]
+}

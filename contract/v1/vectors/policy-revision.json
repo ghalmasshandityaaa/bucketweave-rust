@@ -1,0 +1,236 @@
+{
+ "contractVersion": 1,
+ "name": "policy-revision",
+ "description": "Section 2, policy revision: configuration with resolved presets to the canonical policy document and its revision. Kind `limits` is the group hash of section 5.4.",
+ "cases": [
+  {
+   "name": "defaults",
+   "input": {
+    "kind": "policy",
+    "config": {"providers": [{"id": "a", "driver": "s3", "endpoint": "https://a.example.com", "region": "auto", "bucket": "media"}]}
+   },
+   "expected": {
+    "canonical": "{\"copies\":\"1\",\"minWrites\":\"1\",\"overwrite\":\"pinned\",\"pool\":\"default\",\"providers\":[{\"domain\":\"a\",\"fp\":\"25a995a37900775b11e1d5fe2a700cfe8234833334fd0c3fa03f6474ee18dbc4\",\"group\":\"a\",\"id\":\"a\",\"limits\":[],\"mode\":\"active\",\"priority\":\"0\",\"weight\":\"1\"}],\"quotaMode\":\"conservative\",\"strategy\":\"priority\"}",
+    "policyRevision": "p2ce10b20ea1b"
+   }
+  },
+  {
+   "name": "everything-set",
+   "input": {
+    "kind": "policy",
+    "config": {
+     "strategy": "weighted",
+     "pool": "media",
+     "overwrite": "relocate",
+     "copies": 2,
+     "minWrites": 1,
+     "quotaMode": "strict",
+     "providers": [
+      {
+       "id": "a",
+       "driver": "s3",
+       "endpoint": "https://a.example.com",
+       "region": "auto",
+       "bucket": "media",
+       "priority": 10,
+       "weight": 3,
+       "billingGroup": "acct",
+       "domain": "eu",
+       "limits": [
+        {"metric": "class_b", "window": "month", "max": "10000000"},
+        {"metric": "bytes", "window": "none", "max": "10000000000", "warnPercent": 80},
+        {"metric": "class_a", "window": "month", "max": "1000000"},
+        {"metric": "class_a", "window": "day", "max": "50000"}
+       ]
+      },
+      {
+       "id": "b",
+       "driver": "s3",
+       "endpoint": "https://b.example.com",
+       "region": "auto",
+       "bucket": "media",
+       "managedPrefix": "other/x",
+       "mode": "cordoned"
+      }
+     ]
+    }
+   },
+   "expected": {
+    "canonical": "{\"copies\":\"2\",\"minWrites\":\"1\",\"overwrite\":\"relocate\",\"pool\":\"media\",\"providers\":[{\"domain\":\"eu\",\"fp\":\"25a995a37900775b11e1d5fe2a700cfe8234833334fd0c3fa03f6474ee18dbc4\",\"group\":\"acct\",\"id\":\"a\",\"limits\":[{\"max\":\"10000000000\",\"metric\":\"bytes\",\"warnPercent\":\"80\",\"window\":\"none\"},{\"max\":\"50000\",\"metric\":\"class_a\",\"window\":\"day\"},{\"max\":\"1000000\",\"metric\":\"class_a\",\"window\":\"month\"},{\"max\":\"10000000\",\"metric\":\"class_b\",\"window\":\"month\"}],\"mode\":\"active\",\"priority\":\"10\",\"weight\":\"3\"},{\"domain\":\"b\",\"fp\":\"73491eff06d00b49538f4805d1fbf72442bc474a5593e90e06785f54740f9894\",\"group\":\"b\",\"id\":\"b\",\"limits\":[],\"mode\":\"cordoned\",\"priority\":\"1\",\"weight\":\"1\"}],\"quotaMode\":\"strict\",\"strategy\":\"weighted\"}",
+    "policyRevision": "p8bc2f23338bb"
+   }
+  },
+  {
+   "name": "limit-order-does-not-matter",
+   "input": {
+    "kind": "policy",
+    "config": {
+     "providers": [
+      {
+       "id": "a",
+       "driver": "s3",
+       "endpoint": "https://a.example.com",
+       "region": "auto",
+       "bucket": "media",
+       "limits": [
+        {"metric": "class_a", "window": "day", "max": "50000"},
+        {"metric": "class_a", "window": "month", "max": "1000000"},
+        {"metric": "bytes", "window": "none", "max": "10000000000", "warnPercent": 80},
+        {"metric": "class_b", "window": "month", "max": "10000000"}
+       ]
+      }
+     ]
+    }
+   },
+   "expected": {
+    "canonical": "{\"copies\":\"1\",\"minWrites\":\"1\",\"overwrite\":\"pinned\",\"pool\":\"default\",\"providers\":[{\"domain\":\"a\",\"fp\":\"25a995a37900775b11e1d5fe2a700cfe8234833334fd0c3fa03f6474ee18dbc4\",\"group\":\"a\",\"id\":\"a\",\"limits\":[{\"max\":\"10000000000\",\"metric\":\"bytes\",\"warnPercent\":\"80\",\"window\":\"none\"},{\"max\":\"50000\",\"metric\":\"class_a\",\"window\":\"day\"},{\"max\":\"1000000\",\"metric\":\"class_a\",\"window\":\"month\"},{\"max\":\"10000000\",\"metric\":\"class_b\",\"window\":\"month\"}],\"mode\":\"active\",\"priority\":\"0\",\"weight\":\"1\"}],\"quotaMode\":\"conservative\",\"strategy\":\"priority\"}",
+    "policyRevision": "p7e7bde1c3380"
+   }
+  },
+  {
+   "name": "limit-order-does-not-matter-2",
+   "input": {
+    "kind": "policy",
+    "config": {
+     "providers": [
+      {
+       "id": "a",
+       "driver": "s3",
+       "endpoint": "https://a.example.com",
+       "region": "auto",
+       "bucket": "media",
+       "limits": [
+        {"metric": "class_b", "window": "month", "max": "10000000"},
+        {"metric": "bytes", "window": "none", "max": "10000000000", "warnPercent": 80},
+        {"metric": "class_a", "window": "month", "max": "1000000"},
+        {"metric": "class_a", "window": "day", "max": "50000"}
+       ]
+      }
+     ]
+    }
+   },
+   "expected": {
+    "canonical": "{\"copies\":\"1\",\"minWrites\":\"1\",\"overwrite\":\"pinned\",\"pool\":\"default\",\"providers\":[{\"domain\":\"a\",\"fp\":\"25a995a37900775b11e1d5fe2a700cfe8234833334fd0c3fa03f6474ee18dbc4\",\"group\":\"a\",\"id\":\"a\",\"limits\":[{\"max\":\"10000000000\",\"metric\":\"bytes\",\"warnPercent\":\"80\",\"window\":\"none\"},{\"max\":\"50000\",\"metric\":\"class_a\",\"window\":\"day\"},{\"max\":\"1000000\",\"metric\":\"class_a\",\"window\":\"month\"},{\"max\":\"10000000\",\"metric\":\"class_b\",\"window\":\"month\"}],\"mode\":\"active\",\"priority\":\"0\",\"weight\":\"1\"}],\"quotaMode\":\"conservative\",\"strategy\":\"priority\"}",
+    "policyRevision": "p7e7bde1c3380"
+   }
+  },
+  {
+   "name": "provider-order-matters-1",
+   "input": {
+    "kind": "policy",
+    "config": {
+     "providers": [
+      {"id": "a", "driver": "s3", "endpoint": "https://a.example.com", "region": "auto", "bucket": "media", "priority": 1},
+      {"id": "b", "driver": "s3", "endpoint": "https://b.example.com", "region": "auto", "bucket": "media", "priority": 1}
+     ]
+    }
+   },
+   "expected": {
+    "canonical": "{\"copies\":\"1\",\"minWrites\":\"1\",\"overwrite\":\"pinned\",\"pool\":\"default\",\"providers\":[{\"domain\":\"a\",\"fp\":\"25a995a37900775b11e1d5fe2a700cfe8234833334fd0c3fa03f6474ee18dbc4\",\"group\":\"a\",\"id\":\"a\",\"limits\":[],\"mode\":\"active\",\"priority\":\"1\",\"weight\":\"1\"},{\"domain\":\"b\",\"fp\":\"f55f8f48328fb3e24c1c2f8f740adf745848ceccc3880cd82fc527814217cf09\",\"group\":\"b\",\"id\":\"b\",\"limits\":[],\"mode\":\"active\",\"priority\":\"1\",\"weight\":\"1\"}],\"quotaMode\":\"conservative\",\"strategy\":\"priority\"}",
+    "policyRevision": "p7565fc0414f9"
+   }
+  },
+  {
+   "name": "provider-order-matters-2",
+   "input": {
+    "kind": "policy",
+    "config": {
+     "providers": [
+      {"id": "b", "driver": "s3", "endpoint": "https://b.example.com", "region": "auto", "bucket": "media", "priority": 1},
+      {"id": "a", "driver": "s3", "endpoint": "https://a.example.com", "region": "auto", "bucket": "media", "priority": 1}
+     ]
+    }
+   },
+   "expected": {
+    "canonical": "{\"copies\":\"1\",\"minWrites\":\"1\",\"overwrite\":\"pinned\",\"pool\":\"default\",\"providers\":[{\"domain\":\"b\",\"fp\":\"f55f8f48328fb3e24c1c2f8f740adf745848ceccc3880cd82fc527814217cf09\",\"group\":\"b\",\"id\":\"b\",\"limits\":[],\"mode\":\"active\",\"priority\":\"1\",\"weight\":\"1\"},{\"domain\":\"a\",\"fp\":\"25a995a37900775b11e1d5fe2a700cfe8234833334fd0c3fa03f6474ee18dbc4\",\"group\":\"a\",\"id\":\"a\",\"limits\":[],\"mode\":\"active\",\"priority\":\"1\",\"weight\":\"1\"}],\"quotaMode\":\"conservative\",\"strategy\":\"priority\"}",
+    "policyRevision": "p75faba53e04e"
+   }
+  },
+  {
+   "name": "rules-labels-costs",
+   "input": {
+    "kind": "policy",
+    "config": {
+     "rules": [
+      {"match": {"keyPrefix": "logs/", "minSize": "1024"}, "require": {"labels": {"tier": "cold"}}},
+      {"match": {}, "require": {"providers": ["a"]}}
+     ],
+     "providers": [
+      {
+       "id": "a",
+       "driver": "s3",
+       "endpoint": "https://a.example.com",
+       "region": "auto",
+       "bucket": "media",
+       "labels": {"tier": "cold", "region": "eu"},
+       "costs": {"storageGbMonth": "15000000", "perPut": "4500", "horizonMonths": 12}
+      }
+     ]
+    }
+   },
+   "expected": {
+    "canonical": "{\"copies\":\"1\",\"minWrites\":\"1\",\"overwrite\":\"pinned\",\"pool\":\"default\",\"providers\":[{\"costs\":{\"horizonMonths\":\"12\",\"perPut\":\"4500\",\"storageGbMonth\":\"15000000\"},\"domain\":\"a\",\"fp\":\"25a995a37900775b11e1d5fe2a700cfe8234833334fd0c3fa03f6474ee18dbc4\",\"group\":\"a\",\"id\":\"a\",\"labels\":{\"region\":\"eu\",\"tier\":\"cold\"},\"limits\":[],\"mode\":\"active\",\"priority\":\"0\",\"weight\":\"1\"}],\"quotaMode\":\"conservative\",\"rules\":[{\"match\":{\"keyPrefix\":\"logs/\",\"minSize\":\"1024\"},\"require\":{\"labels\":{\"tier\":\"cold\"}}},{\"match\":{},\"require\":{\"providers\":[\"a\"]}}],\"strategy\":\"priority\"}",
+    "policyRevision": "p7a27c8f16d59"
+   }
+  },
+  {
+   "name": "empty-rules-labels-costs-are-left-out",
+   "input": {
+    "kind": "policy",
+    "config": {
+     "rules": [],
+     "providers": [{"id": "a", "driver": "s3", "endpoint": "https://a.example.com", "region": "auto", "bucket": "media", "labels": {}, "costs": {}}]
+    }
+   },
+   "expected": {
+    "canonical": "{\"copies\":\"1\",\"minWrites\":\"1\",\"overwrite\":\"pinned\",\"pool\":\"default\",\"providers\":[{\"domain\":\"a\",\"fp\":\"25a995a37900775b11e1d5fe2a700cfe8234833334fd0c3fa03f6474ee18dbc4\",\"group\":\"a\",\"id\":\"a\",\"limits\":[],\"mode\":\"active\",\"priority\":\"0\",\"weight\":\"1\"}],\"quotaMode\":\"conservative\",\"strategy\":\"priority\"}",
+    "policyRevision": "p2ce10b20ea1b"
+   }
+  },
+  {
+   "name": "disabled-entry-is-id-and-mode-only",
+   "input": {
+    "kind": "policy",
+    "config": {
+     "providers": [
+      {"id": "a", "driver": "s3", "endpoint": "https://a.example.com", "region": "auto", "bucket": "media"},
+      {"id": "b", "mode": "disabled"}
+     ]
+    }
+   },
+   "expected": {
+    "canonical": "{\"copies\":\"1\",\"minWrites\":\"1\",\"overwrite\":\"pinned\",\"pool\":\"default\",\"providers\":[{\"domain\":\"a\",\"fp\":\"25a995a37900775b11e1d5fe2a700cfe8234833334fd0c3fa03f6474ee18dbc4\",\"group\":\"a\",\"id\":\"a\",\"limits\":[],\"mode\":\"active\",\"priority\":\"0\",\"weight\":\"1\"},{\"id\":\"b\",\"mode\":\"disabled\"}],\"quotaMode\":\"conservative\",\"strategy\":\"priority\"}",
+    "policyRevision": "pe492b5a0a128"
+   }
+  },
+  {
+   "name": "caller-supplied",
+   "input": {
+    "kind": "policy",
+    "config": {
+     "policyRevision": "2026-12-a",
+     "providers": [{"id": "a", "driver": "s3", "endpoint": "https://a.example.com", "region": "auto", "bucket": "media"}]
+    }
+   },
+   "expected": {"policyRevision": "2026-12-a"}
+  },
+  {
+   "name": "group-hash-limits",
+   "input": {
+    "kind": "limits",
+    "limits": [
+     {"metric": "class_b", "window": "month", "max": "10000000"},
+     {"metric": "bytes", "window": "none", "max": "10000000000", "warnPercent": 80},
+     {"metric": "class_a", "window": "month", "max": "1000000"},
+     {"metric": "class_a", "window": "day", "max": "50000"}
+    ]
+   },
+   "expected": {"sha256": "c8abe07d7d82da79a7802878f9f0ffacb6dde18a725fd29df53300e8adc187b4"}
+  },
+  {
+   "name": "group-hash-no-limits",
+   "input": {"kind": "limits", "limits": []},
+   "expected": {"sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"}
+  }
+ ]
+}

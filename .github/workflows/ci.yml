@@ -1,0 +1,265 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_INCREMENTAL: 0
+  # A runner has little room for the debug information of three packages.
+  CARGO_PROFILE_DEV_DEBUG: 0
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: postgres:18.7@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
+        env: { POSTGRES_PASSWORD: test }
+        ports: ["127.0.0.1:5432:5432"]
+        options: --health-cmd "pg_isready -h 127.0.0.1" --health-interval 2s --health-retries 30
+      mysql:
+        image: mysql:8.4.13@sha256:40cbe63f35f4ebcf8261d4bf3eceabce8a7d0043fef38b36315206a0c91a60ea
+        env: { MYSQL_ROOT_PASSWORD: test, MYSQL_DATABASE: test }
+        ports: ["127.0.0.1:3306:3306"]
+        options: --health-cmd "mysqladmin ping -h 127.0.0.1 -ptest" --health-interval 2s --health-retries 60
+      rustfs:
+        image: rustfs/rustfs:1.1.0@sha256:2b7ab5b97481d4670de29826b09999ec809ad94e1825cec39642023477742620
+        env: { RUSTFS_ACCESS_KEY: citest, RUSTFS_SECRET_KEY: citest-secret, RUSTFS_CONSOLE_ENABLE: "false" }
+        ports: ["127.0.0.1:9000:9000"]
+      minio:
+        image: bitnamilegacy/minio:2025.7.23-debian-12-r3@sha256:953d489a81cc4de7975f90e07202189c4325da39b0b92470b6a13c7ea99e36cd
+        env: { MINIO_ROOT_USER: citest, MINIO_ROOT_PASSWORD: citest-secret }
+        ports: ["127.0.0.1:9100:9000"]
+      azurite:
+        image: mcr.microsoft.com/azure-storage/azurite:3.38.0@sha256:c26024d62bf4a5b88a40968afd217234c00e1fc9a4790dc6105d1ca7979f6eec
+        ports: ["127.0.0.1:10000:10000"]
+    env:
+      BW_REQUIRE_INTEGRATION: "1"
+      BW_EX_BROWSER: "1"
+      BW_PG_URL: postgres://postgres:test@127.0.0.1:5432/postgres
+      BW_MYSQL_URL: mysql://root:test@127.0.0.1:3306/test
+      BW_S3_A_ENDPOINT: http://127.0.0.1:8333
+      BW_S3_B_ENDPOINT: http://127.0.0.1:9000
+      BW_S3_C_ENDPOINT: http://127.0.0.1:9100
+      BW_S3_A_REGION: us-east-1
+      BW_S3_B_REGION: us-east-1
+      BW_S3_C_REGION: us-east-1
+      BW_S3_A_ACCESS_KEY: citest
+      BW_S3_B_ACCESS_KEY: citest
+      BW_S3_C_ACCESS_KEY: citest
+      BW_S3_A_SECRET_KEY: citest-secret
+      BW_S3_B_SECRET_KEY: citest-secret
+      BW_S3_C_SECRET_KEY: citest-secret
+      BW_S3_A_BUCKET: bw-a
+      BW_S3_B_BUCKET: bw-a
+      BW_S3_C_BUCKET: bw-a
+      BW_AZURE_ENDPOINT: http://127.0.0.1:10000/devstoreaccount1
+      BW_AZURE_CONTAINER: bw-a
+      # The public development account of Azurite.
+      BW_AZURE_ACCOUNT: devstoreaccount1
+      BW_AZURE_KEY: Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==
+      BW_GCS_URL: http://127.0.0.1:4443
+      BW_GCS_BUCKET: bw-a
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: rustup toolchain install stable --profile minimal --component clippy,rustfmt && rustup default stable
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+            examples/target
+            bench/target
+          key: rust-${{ hashFiles('Cargo.lock', 'examples/Cargo.lock', 'bench/Cargo.lock') }}
+      # A service container cannot take the arguments that these need.
+      - name: SeaweedFS, fake-gcs-server and buckets
+        env:
+          AWS_ACCESS_KEY_ID: citest
+          AWS_SECRET_ACCESS_KEY: citest-secret
+          AWS_DEFAULT_REGION: us-east-1
+        run: |
+          cat > "$RUNNER_TEMP/s3.json" <<'JSON'
+          {"identities":[{"name":"ci","credentials":[{"accessKey":"citest","secretKey":"citest-secret"}],
+            "actions":["Admin","Read","Write","List","Tagging"]}]}
+          JSON
+          docker run -d -p 127.0.0.1:8333:8333 -v "$RUNNER_TEMP/s3.json:/s3.json:ro" \
+            chrislusf/seaweedfs:4.59@sha256:99e4fa17c0e5e449e75faa67957a6216b4c342f9c5ab868474c25d5f028c3aef \
+            mini -dir=/data -ip=127.0.0.1 -ip.bind=0.0.0.0 -s3.port=8333 -s3.config=/s3.json -master.telemetry=false
+          docker run -d -p 127.0.0.1:4443:4443 \
+            fsouza/fake-gcs-server:1.56.1@sha256:797ce226d62f947c009dc40246b30cfb456b8473d8241407f9d6f2c04e4d69ef \
+            -scheme http -port 4443 -backend memory -public-host 127.0.0.1:4443 -external-url http://127.0.0.1:4443
+          for port in 8333 9000 9100; do
+            for bucket in bw-a bw-versioned; do
+              for _ in $(seq 60); do
+                aws --endpoint-url "http://127.0.0.1:$port" s3api create-bucket --bucket "$bucket" && break
+                sleep 1
+              done
+            done
+            aws --endpoint-url "http://127.0.0.1:$port" s3api put-bucket-versioning \
+              --bucket bw-versioned --versioning-configuration Status=Enabled
+          done
+      - run: cargo fmt --check
+      - name: Feature sets
+        run: |
+          cargo clippy --locked --all-targets -- -D warnings
+          for features in sqlite postgres mysql sqlite,s3 sqlite,s3,transforms sqlite,backup sqlite,azblob sqlite,gcs \
+            sqlite,fs,webhook; do
+            cargo clippy --locked --all-targets --no-default-features --features "$features" -- -D warnings
+          done
+          cargo clippy --locked --all-targets --all-features -- -D warnings
+      - run: cargo test --locked --all-features --lib -- --ignored make_buckets
+      - run: cargo test --locked --all-features
+      - run: cargo test --locked --no-default-features --features sqlite
+      - run: cargo doc --locked --no-deps --all-features
+        env: { RUSTDOCFLAGS: "-D warnings" }
+      - name: Reference, evidence and links
+        run: python3 scripts/docs.py
+      - name: Browser of the http-upload example
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser" playwright-core@1.66.1
+          "$RUNNER_TEMP/browser/node_modules/.bin/playwright-core" install --with-deps --only-shell chromium
+          echo "NODE_PATH=$RUNNER_TEMP/browser/node_modules" >> "$GITHUB_ENV"
+      # The tests of the ingress example that need a broker are skipped here: see the job brokers.
+      - name: Examples
+        working-directory: examples
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
+      - name: Benchmarks compile
+        working-directory: bench
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+
+  brokers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      rabbitmq:
+        image: rabbitmq:4.3.9-management-alpine@sha256:3674bd227fb0f710a1b3808eabd57d29d0f36afcb592781b9cbcfdee9871c204
+        ports: ["127.0.0.1:5672:5672"]
+        options: --health-cmd "rabbitmq-diagnostics -q check_port_connectivity" --health-interval 5s --health-timeout 10s --health-retries 20
+      kafka:
+        image: apache/kafka:4.3.1@sha256:77e3df9054047a88b520d0cc46e16696d3b22022e1d580aeccd2632df6532837
+        ports: ["127.0.0.1:9092:9092"]
+        options: --health-cmd "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092" --health-interval 5s --health-timeout 10s --health-retries 20
+      redis:
+        image: redis:8.12.2-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+        ports: ["127.0.0.1:6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 2s --health-retries 30
+      sqs:
+        image: softwaremill/elasticmq-native:1.7.1@sha256:e4580ab9ad1bd5cd37b4ba04911bc5ccc8cd2d9ab4de56ece65acee71c24e05c
+        ports: ["127.0.0.1:9324:9324"]
+    env:
+      BW_EX_AMQP_URL: amqp://guest:guest@127.0.0.1:5672/%2f
+      BW_EX_KAFKA_URL: 127.0.0.1:9092
+      BW_EX_NATS_URL: nats://127.0.0.1:4222
+      BW_EX_REDIS_URL: redis://127.0.0.1:6379
+      BW_EX_SQS_URL: http://127.0.0.1:9324
+      BW_EX_MQTT_URL: mqtt://127.0.0.1:1883
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      # These two need arguments.
+      - name: Start NATS and Mosquitto
+        run: |
+          docker run -d -p 127.0.0.1:4222:4222 nats:2.15.4-alpine@sha256:fa092d225d8f01cf6a2e8dd0cb51f2dc9457a4cabc47996c18eb1c0bd79aa523 -js
+          docker run -d -p 127.0.0.1:1883:1883 eclipse-mosquitto:2.1.4-alpine@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4 \
+            mosquitto -c /mosquitto-no-auth.conf
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - name: Test, and let no test be skipped
+        working-directory: examples
+        run: |
+          set -o pipefail
+          cargo test --locked --test examples brokers -- --nocapture 2>&1 | tee "$RUNNER_TEMP/log"
+          ! grep -F 'skipped:' "$RUNNER_TEMP/log"
+
+  # The version that README.md and Cargo.toml promise.
+  oldest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: rustup toolchain install 1.94.1 --profile minimal
+      - run: cargo +1.94.1 check --locked --all-features
+
+  # Without servers: the tests that need one are skipped here.
+  systems:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, windows-2025]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - run: cargo test --locked
+
+  # What a release would consist of. Nothing is published.
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:18.7@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
+        env: { POSTGRES_PASSWORD: test }
+        ports: ["127.0.0.1:5432:5432"]
+        options: --health-cmd "pg_isready -h 127.0.0.1" --health-interval 2s --health-retries 30
+    env:
+      BW_PG_URL: postgres://postgres:test@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - run: scripts/consumer.sh
+      - run: cargo publish --dry-run --locked
+      - name: Checksums and software bill of materials
+        run: |
+          mkdir "$RUNNER_TEMP/release"
+          cp target/package/*.crate "$RUNNER_TEMP/release/"
+          docker run --rm -v "$PWD:/src:ro" anchore/syft:v1.58.0@sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03 \
+            file:/src/Cargo.lock -o cyclonedx-json > "$RUNNER_TEMP/release/sbom.cdx.json"
+          jq -e '[.components[] | select(.type == "library")] | length > 100' "$RUNNER_TEMP/release/sbom.cdx.json"
+          cd "$RUNNER_TEMP/release" && sha256sum -- * > SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: crate
+          path: ${{ runner.temp }}/release
+          if-no-files-found: error
+
+  supply-chain:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: The contract is the one of the other languages
+        working-directory: contract
+        run: |
+          sha256sum --check --quiet v1.sha256
+          diff <(find v1 -type f | LC_ALL=C sort) <(sed 's/^[0-9a-f]*  //' v1.sha256)
+      - name: Look for secrets
+        run: >-
+          docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+          dir /repo --no-banner --redact
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - run: cargo install --locked cargo-audit@0.22.2 cargo-deny@0.19.0
+      - run: cargo audit
+      - run: cargo audit --file examples/Cargo.lock
+      - run: cargo audit --file bench/Cargo.lock
+      - name: Licences
+        run: cargo deny --all-features check licenses

@@ -1,0 +1,127 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "urn:bucketweave:v1:decision",
+ "title": "Write decision",
+ "description": "What explainWrite returns.",
+ "type": "object",
+ "properties": {
+  "operation": {
+   "enum": [
+    "put",
+    "direct",
+    "multipart",
+    "copy"
+   ]
+  },
+  "policy": {
+   "enum": [
+    "priority",
+    "round-robin",
+    "weighted",
+    "spread",
+    "most-remaining",
+    "least-active",
+    "latency",
+    "cost",
+    "free-first",
+    "rendezvous",
+    "adaptive",
+    "custom"
+   ]
+  },
+  "policyRevision": {
+   "type": "string"
+  },
+  "scope": {
+   "enum": [
+    "new-object",
+    "existing-object"
+   ]
+  },
+  "requiredCopies": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "selected": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$"
+   }
+  },
+  "candidates": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$"
+     },
+     "eligible": {
+      "type": "boolean"
+     },
+     "reason": {
+      "enum": [
+       "DISABLED",
+       "READ_ONLY",
+       "CORDONED",
+       "NOT_ALLOWED",
+       "UNSUPPORTED_CAPABILITY",
+       "OBJECT_TOO_LARGE",
+       "UNHEALTHY",
+       "THROTTLED",
+       "SUSPENDED",
+       "UNKNOWN_LIMIT",
+       "INSUFFICIENT_STORAGE",
+       "BUDGET_EXHAUSTED",
+       "RANKED_LOWER",
+       "NO_INDEPENDENT_SET",
+       "FIRST_ELIGIBLE",
+       "ROUND_ROBIN",
+       "WEIGHTED",
+       "LEAST_USED",
+       "MOST_REMAINING",
+       "LEAST_ACTIVE",
+       "FASTEST",
+       "CHEAPEST",
+       "FREE_FIRST",
+       "AFFINITY",
+       "ADAPTIVE",
+       "CUSTOM"
+      ]
+     },
+     "availableBytes": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$",
+      "description": "Before this object. Absent: no limit is known"
+     }
+    },
+    "required": [
+     "id",
+     "eligible",
+     "reason"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "reservationCreated": {
+   "const": false
+  },
+  "deferred": {
+   "type": "integer",
+   "minimum": 0
+  }
+ },
+ "required": [
+  "operation",
+  "policy",
+  "policyRevision",
+  "scope",
+  "requiredCopies",
+  "selected",
+  "candidates",
+  "reservationCreated"
+ ],
+ "additionalProperties": false
+}

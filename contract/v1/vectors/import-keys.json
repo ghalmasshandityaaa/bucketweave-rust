@@ -1,0 +1,323 @@
+{
+ "contractVersion": 1,
+ "name": "import-keys",
+ "description": "EXTENSIONS.md section 11, whose is an upstream key. The README describes the fields.",
+ "cases": [
+  {
+   "name": "nobody-has-it",
+   "input": {
+    "key": "legal/2025.pdf",
+    "managedPrefix": "b",
+    "targetFp": "fp-b",
+    "rows": [],
+    "places": {"fp-a": "bucket-1", "fp-b": "bucket-1", "fp-c": "bucket-2"}
+   },
+   "expected": {"scan": "external"}
+  },
+  {
+   "name": "route-of-the-same-target",
+   "input": {
+    "key": "legal/2025.pdf",
+    "managedPrefix": "b",
+    "targetFp": "fp-b",
+    "rows": [{"table": "routes", "targetFp": "fp-b", "physicalKey": "legal/2025.pdf"}],
+    "places": {"fp-a": "bucket-1", "fp-b": "bucket-1", "fp-c": "bucket-2"}
+   },
+   "expected": {"scan": "managed", "error": "CONFLICT"}
+  },
+  {
+   "name": "route-of-another-prefix-in-the-bucket",
+   "input": {
+    "key": "legal/2025.pdf",
+    "managedPrefix": "b",
+    "targetFp": "fp-b",
+    "rows": [{"table": "routes", "targetFp": "fp-a", "physicalKey": "legal/2025.pdf"}],
+    "places": {"fp-a": "bucket-1", "fp-b": "bucket-1", "fp-c": "bucket-2"}
+   },
+   "expected": {"scan": "managed", "error": "CONFLICT"}
+  },
+  {
+   "name": "route-in-another-bucket",
+   "input": {
+    "key": "legal/2025.pdf",
+    "managedPrefix": "b",
+    "targetFp": "fp-b",
+    "rows": [{"table": "routes", "targetFp": "fp-c", "physicalKey": "legal/2025.pdf"}],
+    "places": {"fp-a": "bucket-1", "fp-b": "bucket-1", "fp-c": "bucket-2"}
+   },
+   "expected": {"scan": "external"}
+  },
+  {
+   "name": "route-of-a-target-without-a-place",
+   "input": {
+    "key": "legal/2025.pdf",
+    "managedPrefix": "b",
+    "targetFp": "fp-b",
+    "rows": [{"table": "routes", "targetFp": "fp-old", "physicalKey": "legal/2025.pdf"}],
+    "places": {"fp-a": "bucket-1", "fp-b": "bucket-1", "fp-c": "bucket-2"}
+   },
+   "expected": {"scan": "managed", "error": "CONFLICT"}
+  },
+  {
+   "name": "version-of-another-prefix",
+   "input": {
+    "key": "legal/2025.pdf",
+    "managedPrefix": "b",
+    "targetFp": "fp-b",
+    "rows": [{"table": "versions", "targetFp": "fp-a", "physicalKey": "legal/2025.pdf"}],
+    "places": {"fp-a": "bucket-1", "fp-b": "bucket-1", "fp-c": "bucket-2"}
+   },
+   "expected": {"scan": "managed", "error": "CONFLICT"}
+  },
+  {
+   "name": "replica-of-another-prefix",
+   "input": {
+    "key": "legal/2025.pdf",
+    "managedPrefix": "b",
+    "targetFp": "fp-b",
+    "rows": [{"table": "replicas", "targetFp": "fp-a", "physicalKey": "legal/2025.pdf"}],
+    "places": {"fp-a": "bucket-1", "fp-b": "bucket-1", "fp-c": "bucket-2"}
+   },
+   "expected": {"scan": "managed", "error": "CONFLICT"}
+  },
+  {
+   "name": "pending-cleanup-of-another-prefix",
+   "input": {
+    "key": "legal/2025.pdf",
+    "managedPrefix": "b",
+    "targetFp": "fp-b",
+    "rows": [{"table": "transfers", "targetFp": "fp-a", "physicalKey": "legal/2025.pdf", "state": "pending"}],
+    "places": {"fp-a": "bucket-1", "fp-b": "bucket-1", "fp-c": "bucket-2"}
+   },
+   "expected": {"scan": "managed", "error": "CONFLICT"}
+  },
+  {
+   "name": "finished-cleanup-of-another-prefix",
+   "input": {
+    "key": "legal/2025.pdf",
+    "managedPrefix": "b",
+    "targetFp": "fp-b",
+    "rows": [{"table": "transfers", "targetFp": "fp-a", "physicalKey": "legal/2025.pdf", "state": "done"}],
+    "places": {"fp-a": "bucket-1", "fp-b": "bucket-1", "fp-c": "bucket-2"}
+   },
+   "expected": {"scan": "external"}
+  },
+  {
+   "name": "row-of-another-key",
+   "input": {
+    "key": "legal/2025.pdf",
+    "managedPrefix": "b",
+    "targetFp": "fp-b",
+    "rows": [{"table": "routes", "targetFp": "fp-a", "physicalKey": "legal/2025.pdfx"}],
+    "places": {"fp-a": "bucket-1", "fp-b": "bucket-1", "fp-c": "bucket-2"}
+   },
+   "expected": {"scan": "external"}
+  },
+  {
+   "name": "own-form-without-a-row",
+   "input": {
+    "key": "b/g/00112233445566778899aabbccddeeff",
+    "managedPrefix": "b",
+    "targetFp": "fp-b",
+    "rows": [],
+    "places": {"fp-a": "bucket-1", "fp-b": "bucket-1", "fp-c": "bucket-2"}
+   },
+   "expected": {"scan": "foreign"}
+  },
+  {
+   "name": "own-form-with-a-route",
+   "input": {
+    "key": "b/g/00112233445566778899aabbccddeeff",
+    "managedPrefix": "b",
+    "targetFp": "fp-b",
+    "rows": [{"table": "routes", "targetFp": "fp-b", "physicalKey": "b/g/00112233445566778899aabbccddeeff"}],
+    "places": {"fp-a": "bucket-1", "fp-b": "bucket-1", "fp-c": "bucket-2"}
+   },
+   "expected": {"scan": "managed", "error": "CONFLICT"}
+  },
+  {
+   "name": "own-form-of-an-open-put",
+   "input": {
+    "key": "b/g/00112233445566778899aabbccddeeff",
+    "managedPrefix": "b",
+    "targetFp": "fp-b",
+    "rows": [{"table": "transfers", "targetFp": "fp-b", "physicalKey": "b/g/00112233445566778899aabbccddeeff", "state": "transmitting"}],
+    "places": {"fp-a": "bucket-1", "fp-b": "bucket-1", "fp-c": "bucket-2"}
+   },
+   "expected": {"scan": "managed", "error": "CONFLICT"}
+  },
+  {
+   "name": "own-staging-key-of-a-ticket",
+   "input": {
+    "key": "b/s/ffeeddccbbaa99887766554433221100",
+    "managedPrefix": "b",
+    "targetFp": "fp-b",
+    "rows": [
+     {
+      "table": "transfers",
+      "targetFp": "fp-b",
+      "physicalKey": "b/g/00112233445566778899aabbccddeeff",
+      "stagingKey": "b/s/ffeeddccbbaa99887766554433221100",
+      "state": "issued"
+     }
+    ],
+    "places": {"fp-a": "bucket-1", "fp-b": "bucket-1", "fp-c": "bucket-2"}
+   },
+   "expected": {"scan": "managed", "error": "CONFLICT"}
+  },
+  {
+   "name": "own-staging-key-without-a-row",
+   "input": {
+    "key": "b/s/ffeeddccbbaa99887766554433221100",
+    "managedPrefix": "b",
+    "targetFp": "fp-b",
+    "rows": [],
+    "places": {"fp-a": "bucket-1", "fp-b": "bucket-1", "fp-c": "bucket-2"}
+   },
+   "expected": {"scan": "foreign"}
+  },
+  {
+   "name": "other-prefix-with-a-route",
+   "input": {
+    "key": "a/g/00112233445566778899aabbccddeeff",
+    "managedPrefix": "b",
+    "targetFp": "fp-b",
+    "rows": [{"table": "routes", "targetFp": "fp-a", "physicalKey": "a/g/00112233445566778899aabbccddeeff"}],
+    "places": {"fp-a": "bucket-1", "fp-b": "bucket-1", "fp-c": "bucket-2"}
+   },
+   "expected": {"scan": "managed", "error": "CONFLICT"}
+  },
+  {
+   "name": "other-prefix-without-a-row",
+   "input": {
+    "key": "a/g/00112233445566778899aabbccddeeff",
+    "managedPrefix": "b",
+    "targetFp": "fp-b",
+    "rows": [],
+    "places": {"fp-a": "bucket-1", "fp-b": "bucket-1", "fp-c": "bucket-2"}
+   },
+   "expected": {"scan": "foreign", "error": "CONFLICT"}
+  },
+  {
+   "name": "other-prefix-staging-without-a-row",
+   "input": {
+    "key": "a/s/ffeeddccbbaa99887766554433221100",
+    "managedPrefix": "b",
+    "targetFp": "fp-b",
+    "rows": [],
+    "places": {"fp-a": "bucket-1", "fp-b": "bucket-1", "fp-c": "bucket-2"}
+   },
+   "expected": {"scan": "foreign", "error": "CONFLICT"}
+  },
+  {
+   "name": "other-prefix-with-a-row-in-another-bucket",
+   "input": {
+    "key": "a/g/00112233445566778899aabbccddeeff",
+    "managedPrefix": "b",
+    "targetFp": "fp-b",
+    "rows": [{"table": "routes", "targetFp": "fp-c", "physicalKey": "a/g/00112233445566778899aabbccddeeff"}],
+    "places": {"fp-a": "bucket-1", "fp-b": "bucket-1", "fp-c": "bucket-2"}
+   },
+   "expected": {"scan": "foreign", "error": "CONFLICT"}
+  },
+  {
+   "name": "prefix-below-the-own-one",
+   "input": {
+    "key": "b/team/g/00112233445566778899aabbccddeeff",
+    "managedPrefix": "b",
+    "targetFp": "fp-b",
+    "rows": [],
+    "places": {"fp-a": "bucket-1", "fp-b": "bucket-1", "fp-c": "bucket-2"}
+   },
+   "expected": {"scan": "foreign", "error": "CONFLICT"}
+  },
+  {
+   "name": "prefix-of-several-segments",
+   "input": {
+    "key": "x/y/z/g/00112233445566778899aabbccddeeff",
+    "managedPrefix": "b",
+    "targetFp": "fp-b",
+    "rows": [],
+    "places": {"fp-a": "bucket-1", "fp-b": "bucket-1", "fp-c": "bucket-2"}
+   },
+   "expected": {"scan": "foreign", "error": "CONFLICT"}
+  },
+  {
+   "name": "own-prefix-but-not-the-form",
+   "input": {
+    "key": "b/readme.txt",
+    "managedPrefix": "b",
+    "targetFp": "fp-b",
+    "rows": [],
+    "places": {"fp-a": "bucket-1", "fp-b": "bucket-1", "fp-c": "bucket-2"}
+   },
+   "expected": {"scan": "foreign"}
+  },
+  {
+   "name": "only-begins-like-the-own-prefix",
+   "input": {
+    "key": "b2/readme.txt",
+    "managedPrefix": "b",
+    "targetFp": "fp-b",
+    "rows": [],
+    "places": {"fp-a": "bucket-1", "fp-b": "bucket-1", "fp-c": "bucket-2"}
+   },
+   "expected": {"scan": "external"}
+  },
+  {
+   "name": "upper-case-hex-is-not-the-form",
+   "input": {
+    "key": "a/g/00112233445566778899AABBCCDDEEFF",
+    "managedPrefix": "b",
+    "targetFp": "fp-b",
+    "rows": [],
+    "places": {"fp-a": "bucket-1", "fp-b": "bucket-1", "fp-c": "bucket-2"}
+   },
+   "expected": {"scan": "external"}
+  },
+  {
+   "name": "short-id-is-not-the-form",
+   "input": {
+    "key": "a/g/0112233445566778899aabbccddeeff",
+    "managedPrefix": "b",
+    "targetFp": "fp-b",
+    "rows": [],
+    "places": {"fp-a": "bucket-1", "fp-b": "bucket-1", "fp-c": "bucket-2"}
+   },
+   "expected": {"scan": "external"}
+  },
+  {
+   "name": "longer-key-is-not-the-form",
+   "input": {
+    "key": "a/g/00112233445566778899aabbccddeeff/x",
+    "managedPrefix": "b",
+    "targetFp": "fp-b",
+    "rows": [],
+    "places": {"fp-a": "bucket-1", "fp-b": "bucket-1", "fp-c": "bucket-2"}
+   },
+   "expected": {"scan": "external"}
+  },
+  {
+   "name": "other-letter-is-not-the-form",
+   "input": {
+    "key": "a/h/00112233445566778899aabbccddeeff",
+    "managedPrefix": "b",
+    "targetFp": "fp-b",
+    "rows": [],
+    "places": {"fp-a": "bucket-1", "fp-b": "bucket-1", "fp-c": "bucket-2"}
+   },
+   "expected": {"scan": "external"}
+  },
+  {
+   "name": "no-prefix-is-not-the-form",
+   "input": {
+    "key": "g/00112233445566778899aabbccddeeff",
+    "managedPrefix": "b",
+    "targetFp": "fp-b",
+    "rows": [],
+    "places": {"fp-a": "bucket-1", "fp-b": "bucket-1", "fp-c": "bucket-2"}
+   },
+   "expected": {"scan": "external"}
+  }
+ ]
+}

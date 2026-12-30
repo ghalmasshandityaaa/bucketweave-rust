@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upload a file</title>
+</head>
+<body>
+<main>
+<h1>Upload a file</h1>
+<form id="upload">
+<label for="file">PNG, JPEG or PDF</label>
+<input type="file" id="file" accept="image/png,image/jpeg,application/pdf" required>
+<button type="submit">Upload</button>
+</form>
+<p id="status" role="status"></p>
+</main>
+<script>
+const form = document.getElementById("upload");
+const input = document.getElementById("file");
+const status = document.getElementById("status");
+
+async function call(path, options) {
+  const answer = await fetch(path, options);
+  const result = await answer.json();
+  if (!answer.ok) throw new Error(result.error);
+  return result;
+}
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const file = input.files[0];
+  status.textContent = "Uploading";
+  try {
+    const {csrfToken} = await call("/session");
+    const post = {method: "POST", headers: {"X-CSRF-Token": csrfToken}};
+    const ticket = await call("/uploads", {...post, body: JSON.stringify({size: file.size, contentType: file.type})});
+    // The file goes to the provider, not to this server. The ticket holds what has to be sent with it.
+    const sent = await fetch(ticket.url, {method: ticket.method, headers: ticket.headers, body: file});
+    if (!sent.ok) throw new Error("the store refused the file");
+    const stored = await call(`/uploads/${ticket.uploadId}/complete`, post);
+    status.textContent = `Stored ${stored.key} (${stored.size} bytes)`;
+  } catch (error) {
+    status.textContent = `Upload failed: ${error.message}`;
+  }
+});
+</script>
+</body>
+</html>

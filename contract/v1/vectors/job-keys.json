@@ -1,0 +1,45 @@
+{
+ "contractVersion": 1,
+ "name": "job-keys",
+ "description": "EXTENSIONS.md section 6, dedupe keys. At most 128 bytes.",
+ "cases": [
+  {
+   "name": "repair",
+   "input": {"kind": "repair", "generation": "00112233445566778899aabbccddeeff"},
+   "expected": {"dedupeKey": "repair:00112233445566778899aabbccddeeff"}
+  },
+  {"name": "backfill", "input": {"kind": "backfill"}, "expected": {"dedupeKey": "backfill"}},
+  {
+   "name": "drain",
+   "input": {"kind": "drain", "targetFp": "4cb283c04ebb9004f240b87ee7f8529c11edb594ec78f2e24a0d623915fb6cac"},
+   "expected": {"dedupeKey": "drain:4cb283c04ebb9004f240b87ee7f8529c11edb594ec78f2e24a0d623915fb6cac"}
+  },
+  {
+   "name": "move-prefix",
+   "input": {"kind": "move-prefix", "from": "a/", "to": "é/"},
+   "expected": {"dedupeKey": "move:ff716e434157d6d23a766b37c82dbb027bd45e58f7c2d7bb8809bdc91875d6ed"}
+  },
+  {
+   "name": "move-prefix-reversed",
+   "input": {"kind": "move-prefix", "from": "é/", "to": "a/"},
+   "expected": {"dedupeKey": "move:e8ad75200a665253d4eedf0be6662d6df6be99c375114b77289f8ba99c40e1f1"}
+  },
+  {
+   "name": "sync-longest-name",
+   "input": {"kind": "sync", "name": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"},
+   "expected": {"dedupeKey": "sync:nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"}
+  },
+  {"name": "lifecycle", "input": {"kind": "lifecycle", "name": "logs"}, "expected": {"dedupeKey": "lifecycle:logs"}},
+  {"name": "scrub", "input": {"kind": "scrub"}, "expected": {"dedupeKey": "scrub"}},
+  {
+   "name": "import",
+   "input": {"kind": "import", "targetFp": "4cb283c04ebb9004f240b87ee7f8529c11edb594ec78f2e24a0d623915fb6cac", "prefix": "old/"},
+   "expected": {"dedupeKey": "import:f882ceb770ad1de6b276b5bb2d5fe36c71ec1459bffb48fb28fd05ea6efc8851"}
+  },
+  {
+   "name": "import-everything",
+   "input": {"kind": "import", "targetFp": "4cb283c04ebb9004f240b87ee7f8529c11edb594ec78f2e24a0d623915fb6cac", "prefix": ""},
+   "expected": {"dedupeKey": "import:be48957202cadfa4679802f21bcf0f2314517c3aa81c08ebf063312ba3da12d0"}
+  }
+ ]
+}

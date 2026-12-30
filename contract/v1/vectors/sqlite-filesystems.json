@@ -1,0 +1,104 @@
+{
+ "contractVersion": 1,
+ "name": "sqlite-filesystems",
+ "description": "Section 5.1. Mount table and path to verdict. The README describes the fields.",
+ "cases": [
+  {
+   "name": "local-disk",
+   "input": {
+    "mountinfo": "36 25 0:32 / / rw,relatime shared:1 - ext4 src rw\n36 25 0:32 / /run rw,relatime shared:2 master:1 - tmpfs src rw\n36 25 0:32 / /srv/data rw,relatime - nfs4 src rw\n36 25 0:32 / /srv/data/local rw,relatime - xfs src rw\n36 25 0:32 / /mnt/my\\040share rw,relatime - cifs src rw\n36 25 0:32 / /over rw,relatime - nfs src rw\n36 25 0:32 / /over rw,relatime - ext4 src rw\n36 25 0:32 / /remote rw,relatime - fuse.sshfs src rw\n36 25 0:32 / /disk rw,relatime - fuse.ntfs-3g src rw",
+    "path": "/var/lib/app/routes.sqlite3"
+   },
+   "expected": {"verdict": "ok", "type": "ext4"}
+  },
+  {
+   "name": "network",
+   "input": {
+    "mountinfo": "36 25 0:32 / / rw,relatime shared:1 - ext4 src rw\n36 25 0:32 / /run rw,relatime shared:2 master:1 - tmpfs src rw\n36 25 0:32 / /srv/data rw,relatime - nfs4 src rw\n36 25 0:32 / /srv/data/local rw,relatime - xfs src rw\n36 25 0:32 / /mnt/my\\040share rw,relatime - cifs src rw\n36 25 0:32 / /over rw,relatime - nfs src rw\n36 25 0:32 / /over rw,relatime - ext4 src rw\n36 25 0:32 / /remote rw,relatime - fuse.sshfs src rw\n36 25 0:32 / /disk rw,relatime - fuse.ntfs-3g src rw",
+    "path": "/srv/data/app/routes.sqlite3"
+   },
+   "expected": {"verdict": "refused", "type": "nfs4"}
+  },
+  {
+   "name": "mount-point-itself",
+   "input": {
+    "mountinfo": "36 25 0:32 / / rw,relatime shared:1 - ext4 src rw\n36 25 0:32 / /run rw,relatime shared:2 master:1 - tmpfs src rw\n36 25 0:32 / /srv/data rw,relatime - nfs4 src rw\n36 25 0:32 / /srv/data/local rw,relatime - xfs src rw\n36 25 0:32 / /mnt/my\\040share rw,relatime - cifs src rw\n36 25 0:32 / /over rw,relatime - nfs src rw\n36 25 0:32 / /over rw,relatime - ext4 src rw\n36 25 0:32 / /remote rw,relatime - fuse.sshfs src rw\n36 25 0:32 / /disk rw,relatime - fuse.ntfs-3g src rw",
+    "path": "/srv/data"
+   },
+   "expected": {"verdict": "refused", "type": "nfs4"}
+  },
+  {
+   "name": "local-disk-below-a-network-mount",
+   "input": {
+    "mountinfo": "36 25 0:32 / / rw,relatime shared:1 - ext4 src rw\n36 25 0:32 / /run rw,relatime shared:2 master:1 - tmpfs src rw\n36 25 0:32 / /srv/data rw,relatime - nfs4 src rw\n36 25 0:32 / /srv/data/local rw,relatime - xfs src rw\n36 25 0:32 / /mnt/my\\040share rw,relatime - cifs src rw\n36 25 0:32 / /over rw,relatime - nfs src rw\n36 25 0:32 / /over rw,relatime - ext4 src rw\n36 25 0:32 / /remote rw,relatime - fuse.sshfs src rw\n36 25 0:32 / /disk rw,relatime - fuse.ntfs-3g src rw",
+    "path": "/srv/data/local/routes.sqlite3"
+   },
+   "expected": {"verdict": "ok", "type": "xfs"}
+  },
+  {
+   "name": "same-beginning-is-not-inside",
+   "input": {
+    "mountinfo": "36 25 0:32 / / rw,relatime shared:1 - ext4 src rw\n36 25 0:32 / /run rw,relatime shared:2 master:1 - tmpfs src rw\n36 25 0:32 / /srv/data rw,relatime - nfs4 src rw\n36 25 0:32 / /srv/data/local rw,relatime - xfs src rw\n36 25 0:32 / /mnt/my\\040share rw,relatime - cifs src rw\n36 25 0:32 / /over rw,relatime - nfs src rw\n36 25 0:32 / /over rw,relatime - ext4 src rw\n36 25 0:32 / /remote rw,relatime - fuse.sshfs src rw\n36 25 0:32 / /disk rw,relatime - fuse.ntfs-3g src rw",
+    "path": "/srv/database/routes.sqlite3"
+   },
+   "expected": {"verdict": "ok", "type": "ext4"}
+  },
+  {
+   "name": "escaped-space",
+   "input": {
+    "mountinfo": "36 25 0:32 / / rw,relatime shared:1 - ext4 src rw\n36 25 0:32 / /run rw,relatime shared:2 master:1 - tmpfs src rw\n36 25 0:32 / /srv/data rw,relatime - nfs4 src rw\n36 25 0:32 / /srv/data/local rw,relatime - xfs src rw\n36 25 0:32 / /mnt/my\\040share rw,relatime - cifs src rw\n36 25 0:32 / /over rw,relatime - nfs src rw\n36 25 0:32 / /over rw,relatime - ext4 src rw\n36 25 0:32 / /remote rw,relatime - fuse.sshfs src rw\n36 25 0:32 / /disk rw,relatime - fuse.ntfs-3g src rw",
+    "path": "/mnt/my share/routes.sqlite3"
+   },
+   "expected": {"verdict": "refused", "type": "cifs"}
+  },
+  {
+   "name": "last-mount-on-a-point-counts",
+   "input": {
+    "mountinfo": "36 25 0:32 / / rw,relatime shared:1 - ext4 src rw\n36 25 0:32 / /run rw,relatime shared:2 master:1 - tmpfs src rw\n36 25 0:32 / /srv/data rw,relatime - nfs4 src rw\n36 25 0:32 / /srv/data/local rw,relatime - xfs src rw\n36 25 0:32 / /mnt/my\\040share rw,relatime - cifs src rw\n36 25 0:32 / /over rw,relatime - nfs src rw\n36 25 0:32 / /over rw,relatime - ext4 src rw\n36 25 0:32 / /remote rw,relatime - fuse.sshfs src rw\n36 25 0:32 / /disk rw,relatime - fuse.ntfs-3g src rw",
+    "path": "/over/routes.sqlite3"
+   },
+   "expected": {"verdict": "ok", "type": "ext4"}
+  },
+  {
+   "name": "fuse-network",
+   "input": {
+    "mountinfo": "36 25 0:32 / / rw,relatime shared:1 - ext4 src rw\n36 25 0:32 / /run rw,relatime shared:2 master:1 - tmpfs src rw\n36 25 0:32 / /srv/data rw,relatime - nfs4 src rw\n36 25 0:32 / /srv/data/local rw,relatime - xfs src rw\n36 25 0:32 / /mnt/my\\040share rw,relatime - cifs src rw\n36 25 0:32 / /over rw,relatime - nfs src rw\n36 25 0:32 / /over rw,relatime - ext4 src rw\n36 25 0:32 / /remote rw,relatime - fuse.sshfs src rw\n36 25 0:32 / /disk rw,relatime - fuse.ntfs-3g src rw",
+    "path": "/remote/routes.sqlite3"
+   },
+   "expected": {"verdict": "refused", "type": "fuse.sshfs"}
+  },
+  {
+   "name": "fuse-local",
+   "input": {
+    "mountinfo": "36 25 0:32 / / rw,relatime shared:1 - ext4 src rw\n36 25 0:32 / /run rw,relatime shared:2 master:1 - tmpfs src rw\n36 25 0:32 / /srv/data rw,relatime - nfs4 src rw\n36 25 0:32 / /srv/data/local rw,relatime - xfs src rw\n36 25 0:32 / /mnt/my\\040share rw,relatime - cifs src rw\n36 25 0:32 / /over rw,relatime - nfs src rw\n36 25 0:32 / /over rw,relatime - ext4 src rw\n36 25 0:32 / /remote rw,relatime - fuse.sshfs src rw\n36 25 0:32 / /disk rw,relatime - fuse.ntfs-3g src rw",
+    "path": "/disk/routes.sqlite3"
+   },
+   "expected": {"verdict": "ok", "type": "fuse.ntfs-3g"}
+  },
+  {
+   "name": "tmpfs-with-optional-fields",
+   "input": {
+    "mountinfo": "36 25 0:32 / / rw,relatime shared:1 - ext4 src rw\n36 25 0:32 / /run rw,relatime shared:2 master:1 - tmpfs src rw\n36 25 0:32 / /srv/data rw,relatime - nfs4 src rw\n36 25 0:32 / /srv/data/local rw,relatime - xfs src rw\n36 25 0:32 / /mnt/my\\040share rw,relatime - cifs src rw\n36 25 0:32 / /over rw,relatime - nfs src rw\n36 25 0:32 / /over rw,relatime - ext4 src rw\n36 25 0:32 / /remote rw,relatime - fuse.sshfs src rw\n36 25 0:32 / /disk rw,relatime - fuse.ntfs-3g src rw",
+    "path": "/run/app/routes.sqlite3"
+   },
+   "expected": {"verdict": "ephemeral", "type": "tmpfs"}
+  },
+  {
+   "name": "container-root",
+   "input": {
+    "mountinfo": "36 25 0:32 / / rw,relatime - overlay src rw\n36 25 0:32 / /data rw,relatime - ext4 src rw\n36 25 0:32 / /dev/shm rw,relatime - tmpfs src rw",
+    "path": "/app/.bucketweave/routes.sqlite3"
+   },
+   "expected": {"verdict": "ephemeral", "type": "overlay"}
+  },
+  {
+   "name": "container-volume",
+   "input": {
+    "mountinfo": "36 25 0:32 / / rw,relatime - overlay src rw\n36 25 0:32 / /data rw,relatime - ext4 src rw\n36 25 0:32 / /dev/shm rw,relatime - tmpfs src rw",
+    "path": "/data/routes.sqlite3"
+   },
+   "expected": {"verdict": "ok", "type": "ext4"}
+  },
+  {"name": "no-mounts", "input": {"mountinfo": "", "path": "/data/routes.sqlite3"}, "expected": {"verdict": "ok"}}
+ ]
+}

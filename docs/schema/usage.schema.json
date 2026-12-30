@@ -1,0 +1,112 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "urn:bucketweave:v1:usage",
+ "title": "Usage",
+ "description": "What usage() returns. The numbers are estimates: the invoice of the provider decides.",
+ "type": "object",
+ "properties": {
+  "groups": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "billingGroup": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$"
+     },
+     "metric": {
+      "enum": [
+       "bytes",
+       "objects",
+       "class_a",
+       "class_b",
+       "class_c",
+       "class_d",
+       "requests",
+       "ingress",
+       "egress"
+      ]
+     },
+     "window": {
+      "type": "string",
+      "pattern": "^(none|month|day|cycle:([1-9]|1[0-9]|2[0-8])|rolling:([1-9]|[1-8][0-9]|90))$"
+     },
+     "committed": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$"
+     },
+     "reserved": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$"
+     },
+     "external": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$"
+     },
+     "max": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$",
+      "description": "Absent without a limit"
+     },
+     "available": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$",
+      "description": "Absent when it is not known"
+     }
+    },
+    "required": [
+     "billingGroup",
+     "metric",
+     "window",
+     "committed",
+     "reserved",
+     "external"
+    ],
+    "additionalProperties": false
+   },
+   "description": "One entry for each limit, and always bytes and objects"
+  },
+  "logicalBytes": {
+   "type": "string",
+   "pattern": "^(0|[1-9][0-9]*)$"
+  },
+  "liveObjects": {
+   "type": "string",
+   "pattern": "^(0|[1-9][0-9]*)$"
+  },
+  "pendingCleanupBytes": {
+   "type": "string",
+   "pattern": "^(0|[1-9][0-9]*)$"
+  },
+  "policyRevision": {
+   "type": "string"
+  },
+  "confidence": {
+   "const": "estimated"
+  },
+  "scope": {
+   "const": "catalog"
+  },
+  "measuredAt": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "Milliseconds since the epoch, UTC"
+  },
+  "oldestPendingAt": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "Milliseconds since the epoch, UTC"
+  }
+ },
+ "required": [
+  "groups",
+  "logicalBytes",
+  "liveObjects",
+  "pendingCleanupBytes",
+  "policyRevision",
+  "confidence",
+  "scope",
+  "measuredAt"
+ ],
+ "additionalProperties": false
+}

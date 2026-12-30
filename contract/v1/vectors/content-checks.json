@@ -1,0 +1,207 @@
+{
+ "contractVersion": 1,
+ "name": "content-checks",
+ "description": "Sections 7, 9 and 11, EXTENSIONS.md section 5. Content policy and a row in `issued` or `verifying`. The README describes the fields.",
+ "cases": [
+  {
+   "name": "put-unmarked-policy-none",
+   "input": {"state": "verifying", "kind": "put", "marked": false, "policy": "none"},
+   "expected": {"action": "publish", "state": "committed"}
+  },
+  {
+   "name": "put-unmarked-policy-allow",
+   "input": {"state": "verifying", "kind": "put", "marked": false, "policy": "allow"},
+   "expected": {"action": "publish", "state": "committed"}
+  },
+  {
+   "name": "put-unmarked-policy-deny",
+   "input": {"state": "verifying", "kind": "put", "marked": false, "policy": "deny"},
+   "expected": {"action": "reject", "state": "rejected", "code": "CONTENT_REJECTED"}
+  },
+  {
+   "name": "put-unmarked-policy-fail",
+   "input": {"state": "verifying", "kind": "put", "marked": false, "policy": "fail"},
+   "expected": {"action": "reject", "state": "rejected", "code": "CONTENT_CHECK_FAILED"}
+  },
+  {
+   "name": "put-marked-policy-none",
+   "input": {"state": "verifying", "kind": "put", "marked": true, "policy": "none"},
+   "expected": {"action": "leave", "state": "verifying", "nextInMs": 600000, "code": "CONTENT_CHECK_FAILED"}
+  },
+  {
+   "name": "put-marked-policy-allow",
+   "input": {"state": "verifying", "kind": "put", "marked": true, "policy": "allow"},
+   "expected": {"action": "publish", "state": "committed"}
+  },
+  {
+   "name": "put-marked-policy-deny",
+   "input": {"state": "verifying", "kind": "put", "marked": true, "policy": "deny"},
+   "expected": {"action": "reject", "state": "rejected", "code": "CONTENT_REJECTED"}
+  },
+  {
+   "name": "put-marked-policy-fail",
+   "input": {"state": "verifying", "kind": "put", "marked": true, "policy": "fail"},
+   "expected": {"action": "reject", "state": "rejected", "code": "CONTENT_CHECK_FAILED"}
+  },
+  {
+   "name": "copy-unmarked-policy-none",
+   "input": {"state": "verifying", "kind": "copy", "marked": false, "policy": "none"},
+   "expected": {"action": "publish", "state": "committed"}
+  },
+  {
+   "name": "copy-unmarked-policy-allow",
+   "input": {"state": "verifying", "kind": "copy", "marked": false, "policy": "allow"},
+   "expected": {"action": "publish", "state": "committed"}
+  },
+  {
+   "name": "copy-unmarked-policy-deny",
+   "input": {"state": "verifying", "kind": "copy", "marked": false, "policy": "deny"},
+   "expected": {"action": "reject", "state": "rejected", "code": "CONTENT_REJECTED"}
+  },
+  {
+   "name": "copy-unmarked-policy-fail",
+   "input": {"state": "verifying", "kind": "copy", "marked": false, "policy": "fail"},
+   "expected": {"action": "reject", "state": "rejected", "code": "CONTENT_CHECK_FAILED"}
+  },
+  {
+   "name": "copy-marked-policy-none",
+   "input": {"state": "verifying", "kind": "copy", "marked": true, "policy": "none"},
+   "expected": {"action": "leave", "state": "verifying", "nextInMs": 600000, "code": "CONTENT_CHECK_FAILED"}
+  },
+  {
+   "name": "copy-marked-policy-allow",
+   "input": {"state": "verifying", "kind": "copy", "marked": true, "policy": "allow"},
+   "expected": {"action": "publish", "state": "committed"}
+  },
+  {
+   "name": "copy-marked-policy-deny",
+   "input": {"state": "verifying", "kind": "copy", "marked": true, "policy": "deny"},
+   "expected": {"action": "reject", "state": "rejected", "code": "CONTENT_REJECTED"}
+  },
+  {
+   "name": "copy-marked-policy-fail",
+   "input": {"state": "verifying", "kind": "copy", "marked": true, "policy": "fail"},
+   "expected": {"action": "reject", "state": "rejected", "code": "CONTENT_CHECK_FAILED"}
+  },
+  {
+   "name": "direct-unmarked-policy-none",
+   "input": {"state": "verifying", "kind": "direct", "marked": false, "policy": "none"},
+   "expected": {"action": "publish", "state": "committed"}
+  },
+  {
+   "name": "direct-unmarked-policy-allow",
+   "input": {"state": "verifying", "kind": "direct", "marked": false, "policy": "allow"},
+   "expected": {"action": "publish", "state": "committed"}
+  },
+  {
+   "name": "direct-unmarked-policy-deny",
+   "input": {"state": "verifying", "kind": "direct", "marked": false, "policy": "deny"},
+   "expected": {"action": "reject", "state": "rejected", "code": "CONTENT_REJECTED"}
+  },
+  {
+   "name": "direct-unmarked-policy-fail",
+   "input": {"state": "verifying", "kind": "direct", "marked": false, "policy": "fail"},
+   "expected": {"action": "reissue", "state": "issued", "code": "CONTENT_CHECK_FAILED"}
+  },
+  {
+   "name": "direct-marked-policy-none",
+   "input": {"state": "verifying", "kind": "direct", "marked": true, "policy": "none"},
+   "expected": {"action": "leave", "state": "verifying", "nextInMs": 600000, "code": "CONTENT_CHECK_FAILED"}
+  },
+  {
+   "name": "direct-marked-policy-allow",
+   "input": {"state": "verifying", "kind": "direct", "marked": true, "policy": "allow"},
+   "expected": {"action": "publish", "state": "committed"}
+  },
+  {
+   "name": "direct-marked-policy-deny",
+   "input": {"state": "verifying", "kind": "direct", "marked": true, "policy": "deny"},
+   "expected": {"action": "reject", "state": "rejected", "code": "CONTENT_REJECTED"}
+  },
+  {
+   "name": "direct-marked-policy-fail",
+   "input": {"state": "verifying", "kind": "direct", "marked": true, "policy": "fail"},
+   "expected": {"action": "reissue", "state": "issued", "code": "CONTENT_CHECK_FAILED"}
+  },
+  {
+   "name": "multipart-unmarked-policy-none",
+   "input": {"state": "verifying", "kind": "multipart", "marked": false, "policy": "none"},
+   "expected": {"action": "publish", "state": "committed"}
+  },
+  {
+   "name": "multipart-unmarked-policy-allow",
+   "input": {"state": "verifying", "kind": "multipart", "marked": false, "policy": "allow"},
+   "expected": {"action": "publish", "state": "committed"}
+  },
+  {
+   "name": "multipart-unmarked-policy-deny",
+   "input": {"state": "verifying", "kind": "multipart", "marked": false, "policy": "deny"},
+   "expected": {"action": "reject", "state": "rejected", "code": "CONTENT_REJECTED"}
+  },
+  {
+   "name": "multipart-unmarked-policy-fail",
+   "input": {"state": "verifying", "kind": "multipart", "marked": false, "policy": "fail"},
+   "expected": {"action": "leave", "state": "verifying", "nextInMs": 60000, "code": "CONTENT_CHECK_FAILED"}
+  },
+  {
+   "name": "multipart-marked-policy-none",
+   "input": {"state": "verifying", "kind": "multipart", "marked": true, "policy": "none"},
+   "expected": {"action": "leave", "state": "verifying", "nextInMs": 600000, "code": "CONTENT_CHECK_FAILED"}
+  },
+  {
+   "name": "multipart-marked-policy-allow",
+   "input": {"state": "verifying", "kind": "multipart", "marked": true, "policy": "allow"},
+   "expected": {"action": "publish", "state": "committed"}
+  },
+  {
+   "name": "multipart-marked-policy-deny",
+   "input": {"state": "verifying", "kind": "multipart", "marked": true, "policy": "deny"},
+   "expected": {"action": "reject", "state": "rejected", "code": "CONTENT_REJECTED"}
+  },
+  {
+   "name": "multipart-marked-policy-fail",
+   "input": {"state": "verifying", "kind": "multipart", "marked": true, "policy": "fail"},
+   "expected": {"action": "leave", "state": "verifying", "nextInMs": 60000, "code": "CONTENT_CHECK_FAILED"}
+  },
+  {
+   "name": "complete-direct-unmarked-policy-none",
+   "input": {"state": "issued", "kind": "direct", "marked": false, "policy": "none"},
+   "expected": {"action": "complete"}
+  },
+  {
+   "name": "complete-direct-unmarked-policy-allow",
+   "input": {"state": "issued", "kind": "direct", "marked": false, "policy": "allow"},
+   "expected": {"action": "complete"}
+  },
+  {
+   "name": "complete-direct-marked-policy-none",
+   "input": {"state": "issued", "kind": "direct", "marked": true, "policy": "none"},
+   "expected": {"action": "refuse", "state": "issued", "code": "CONTENT_CHECK_FAILED"}
+  },
+  {
+   "name": "complete-direct-marked-policy-allow",
+   "input": {"state": "issued", "kind": "direct", "marked": true, "policy": "allow"},
+   "expected": {"action": "complete"}
+  },
+  {
+   "name": "complete-multipart-unmarked-policy-none",
+   "input": {"state": "issued", "kind": "multipart", "marked": false, "policy": "none"},
+   "expected": {"action": "complete"}
+  },
+  {
+   "name": "complete-multipart-unmarked-policy-allow",
+   "input": {"state": "issued", "kind": "multipart", "marked": false, "policy": "allow"},
+   "expected": {"action": "complete"}
+  },
+  {
+   "name": "complete-multipart-marked-policy-none",
+   "input": {"state": "issued", "kind": "multipart", "marked": true, "policy": "none"},
+   "expected": {"action": "refuse", "state": "issued", "code": "CONTENT_CHECK_FAILED"}
+  },
+  {
+   "name": "complete-multipart-marked-policy-allow",
+   "input": {"state": "issued", "kind": "multipart", "marked": true, "policy": "allow"},
+   "expected": {"action": "complete"}
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "contractVersion": 1,
+ "name": "event-keyhash",
+ "description": "Section 13, keyHash.",
+ "cases": [
+  {"name": "plain", "input": {"namespace": "app", "key": "a/b.txt"}, "expected": {"keyHash": "78891d0069cde55e"}},
+  {"name": "other-namespace", "input": {"namespace": "app2", "key": "a/b.txt"}, "expected": {"keyHash": "f974ed5dbaa2f188"}},
+  {"name": "unicode", "input": {"namespace": "app", "key": "é漢😀"}, "expected": {"keyHash": "d50256c21ca4f6be"}},
+  {"name": "newline", "input": {"namespace": "app", "key": "a\nb"}, "expected": {"keyHash": "fec11ab8adde3ec6"}}
+ ]
+}

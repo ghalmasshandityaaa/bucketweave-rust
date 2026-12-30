@@ -1,0 +1,62 @@
+{
+ "contractVersion": 1,
+ "name": "physical-keys",
+ "description": "Section 2, physical keys, managed prefixes, and the overlap rule of section 3.",
+ "cases": [
+  {
+   "name": "published-bw1",
+   "input": {"kind": "published", "managedPrefix": "bw1", "generation": "00112233445566778899aabbccddeeff"},
+   "expected": {"key": "bw1/g/00112233445566778899aabbccddeeff"}
+  },
+  {
+   "name": "staging-bw1",
+   "input": {"kind": "staging", "managedPrefix": "bw1", "transferId": "ffeeddccbbaa99887766554433221100"},
+   "expected": {"key": "bw1/s/ffeeddccbbaa99887766554433221100"}
+  },
+  {
+   "name": "published-app-prod.v1",
+   "input": {"kind": "published", "managedPrefix": "app/prod.v1", "generation": "00112233445566778899aabbccddeeff"},
+   "expected": {"key": "app/prod.v1/g/00112233445566778899aabbccddeeff"}
+  },
+  {
+   "name": "staging-app-prod.v1",
+   "input": {"kind": "staging", "managedPrefix": "app/prod.v1", "transferId": "ffeeddccbbaa99887766554433221100"},
+   "expected": {"key": "app/prod.v1/s/ffeeddccbbaa99887766554433221100"}
+  },
+  {"name": "prefix-default", "input": {"kind": "prefix", "managedPrefix": "bw1"}, "expected": {"valid": true}},
+  {"name": "prefix-one-character", "input": {"kind": "prefix", "managedPrefix": "a"}, "expected": {"valid": true}},
+  {"name": "prefix-nested", "input": {"kind": "prefix", "managedPrefix": "A/b.c/d_e-f"}, "expected": {"valid": true}},
+  {
+   "name": "prefix-max",
+   "input": {
+    "kind": "prefix",
+    "managedPrefix": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {"valid": true}
+  },
+  {
+   "name": "prefix-too-long",
+   "input": {
+    "kind": "prefix",
+    "managedPrefix": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {"valid": false}
+  },
+  {"name": "prefix-empty", "input": {"kind": "prefix", "managedPrefix": ""}, "expected": {"valid": false}},
+  {"name": "prefix-leading-slash", "input": {"kind": "prefix", "managedPrefix": "/a"}, "expected": {"valid": false}},
+  {"name": "prefix-trailing-slash", "input": {"kind": "prefix", "managedPrefix": "a/"}, "expected": {"valid": false}},
+  {"name": "prefix-double-slash", "input": {"kind": "prefix", "managedPrefix": "a//b"}, "expected": {"valid": false}},
+  {"name": "prefix-dot-first", "input": {"kind": "prefix", "managedPrefix": ".a"}, "expected": {"valid": false}},
+  {"name": "prefix-dot-segment", "input": {"kind": "prefix", "managedPrefix": "a/./b"}, "expected": {"valid": false}},
+  {"name": "prefix-dot-dot-segment", "input": {"kind": "prefix", "managedPrefix": "a/../b"}, "expected": {"valid": false}},
+  {"name": "prefix-dots-inside-a-segment", "input": {"kind": "prefix", "managedPrefix": "a..b/c"}, "expected": {"valid": true}},
+  {"name": "prefix-space", "input": {"kind": "prefix", "managedPrefix": "a b"}, "expected": {"valid": false}},
+  {"name": "prefix-trailing-newline", "input": {"kind": "prefix", "managedPrefix": "a\n"}, "expected": {"valid": false}},
+  {"name": "overlap-bw1-bw1", "input": {"kind": "overlap", "a": "bw1", "b": "bw1"}, "expected": {"overlap": true}},
+  {"name": "overlap-bw1-bw1.x", "input": {"kind": "overlap", "a": "bw1", "b": "bw1/x"}, "expected": {"overlap": true}},
+  {"name": "overlap-a.b.c-a.b", "input": {"kind": "overlap", "a": "a/b/c", "b": "a/b"}, "expected": {"overlap": true}},
+  {"name": "overlap-bw1-bw10", "input": {"kind": "overlap", "a": "bw1", "b": "bw10"}, "expected": {"overlap": false}},
+  {"name": "overlap-a.b-a.c", "input": {"kind": "overlap", "a": "a/b", "b": "a/c"}, "expected": {"overlap": false}},
+  {"name": "overlap-bw1-BW1", "input": {"kind": "overlap", "a": "bw1", "b": "BW1"}, "expected": {"overlap": false}}
+ ]
+}

@@ -1,0 +1,3 @@
+* text=auto eol=lf
+# The checksums of the migrations are those of the exact bytes.
+contract/v1/** -text

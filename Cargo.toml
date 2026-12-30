@@ -1,0 +1,76 @@
+[package]
+name = "bucketweave"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.94.1"
+description = "Store objects in several cloud buckets by one stable key. An embedded library with quotas, failover and a SQL catalog."
+license = "MIT"
+authors = ["Ghalmas Shanditya Putra Agung"]
+repository = "https://github.com/ghalmasshandityaaa/bucketweave-rust"
+keywords = ["s3", "object-storage", "multi-cloud", "failover", "presigned"]
+categories = ["filesystem", "database"]
+# `examples` is a package of its own.
+autoexamples = false
+include = ["/src", "!/src/tests", "/contract/v1/errors.json", "/contract/v1/providers.json", "/contract/v1/schema", "/contract/v1/SPEC.md", "/README.md", "/CHANGELOG.md", "/LICENSE"]
+
+[features]
+default = ["sqlite", "s3"]
+sqlite = ["sqlx/sqlite"]
+postgres = ["sqlx/postgres"]
+mysql = ["sqlx/mysql", "sqlx/mysql-rsa"]
+s3 = ["dep:aws-sdk-s3", "dep:aws-smithy-http-client", "dep:http-body", "dep:hyper-util", "dep:percent-encoding", "dep:rustls"]
+azblob = ["_http", "dep:hmac", "dep:quick-xml"]
+gcs = ["_http", "dep:ring"]
+fs = ["dep:rustix"]
+webhook = ["dep:hmac"]
+backup = ["dep:tempfile"]
+transforms = ["dep:ring", "dep:tempfile", "dep:zstd"]
+# Internal: what `azblob` and `gcs` share.
+_http = ["dep:http-body", "dep:http-body-util", "dep:hyper", "dep:hyper-rustls", "dep:hyper-util", "dep:percent-encoding", "dep:rustls", "dep:rustls-native-certs", "hyper-util/tokio"]
+
+[dependencies]
+aws-sdk-s3 = { version = "1.167", default-features = false, features = ["rt-tokio"], optional = true }
+aws-smithy-http-client = { version = "1.6", default-features = false, features = ["rustls-ring"], optional = true }
+base64 = "0.23"
+bytes = "1"
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+getrandom = "0.4"
+# Only to tell from an error of the SDK whether anything was sent; it uses both anyway.
+http-body = { version = "1", optional = true }
+hmac = { version = "0.13", optional = true }
+http-body-util = { version = "0.1", optional = true }
+hyper = { version = "1", default-features = false, optional = true }
+hyper-rustls = { version = "0.27", default-features = false, features = ["http1", "ring", "tls12"], optional = true }
+hyper-util = { version = "0.1", default-features = false, features = ["client-legacy"], optional = true }
+md-5 = "0.11"
+percent-encoding = { version = "2", optional = true }
+quick-xml = { version = "0.43", default-features = false, optional = true }
+ring = { version = "0.17", default-features = false, optional = true }
+rustls = { version = "0.23", default-features = false, optional = true }
+rustls-native-certs = { version = "0.8", optional = true }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "tls-rustls-ring-webpki"] }
+tempfile = { version = "3", default-features = false, features = ["getrandom"], optional = true }
+tokio = { version = "1", features = ["fs", "io-util", "time", "sync", "macros"] }
+zstd = { version = "0.13", default-features = false, optional = true }
+
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1", default-features = false, features = ["fs", "std"], optional = true }
+
+[dev-dependencies]
+http-body-util = "0.1"
+hyper = { version = "1", features = ["client", "http1", "server"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+proptest = { version = "1", default-features = false, features = ["std"] }
+rcgen = { version = "0.14", default-features = false, features = ["ring", "pem"] }
+reqwest = { version = "0.13", default-features = false, features = ["json"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "test-util"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[package.metadata.docs.rs]
+all-features = true

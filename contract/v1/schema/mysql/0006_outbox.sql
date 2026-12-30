@@ -1,0 +1,20 @@
+CREATE TABLE IF NOT EXISTS bucketweave_outbox (
+    id          VARCHAR(32) NOT NULL,
+    namespace   VARBINARY(63) NOT NULL,
+    logical_key VARBINARY(1024) NOT NULL,
+    sequence    BIGINT NOT NULL,
+    event_type  VARCHAR(64) NOT NULL,
+    payload     MEDIUMTEXT NOT NULL,
+    state       VARCHAR(16) NOT NULL,
+    attempt     BIGINT NOT NULL,
+    lease_owner VARCHAR(64),
+    lease_until BIGINT NOT NULL,
+    fence       BIGINT NOT NULL,
+    next_at     BIGINT NOT NULL,
+    last_error  VARCHAR(64),
+    created_at  BIGINT NOT NULL,
+    updated_at  BIGINT NOT NULL,
+    PRIMARY KEY (id),
+    KEY bucketweave_outbox_due (namespace, state, next_at),
+    KEY bucketweave_outbox_key (namespace, logical_key, sequence)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_bin;

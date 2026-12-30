@@ -1,0 +1,402 @@
+{
+ "contractVersion": 1,
+ "name": "adaptive",
+ "description": "Section 8.2, totals of the adaptive strategy before stickiness. Same input as placement.json. The first case is spelled out in the README.",
+ "cases": [
+  {
+   "name": "worked-example",
+   "input": {
+    "now": 1798372800000,
+    "policy": {
+     "strategy": "adaptive",
+     "pool": "default",
+     "overwrite": "pinned",
+     "copies": 1,
+     "minWrites": 1,
+     "allowDeferred": false,
+     "quotaMode": "conservative",
+     "policyRevision": "p000000000001",
+     "rules": []
+    },
+    "request": {"namespace": "app", "key": "a/b.txt", "mode": "stream", "size": "1000", "contentType": "text/plain", "tags": {}},
+    "providers": [
+     {
+      "id": "a",
+      "mode": "active",
+      "priority": 0,
+      "weight": 1,
+      "billingGroup": "a",
+      "domain": "a",
+      "labels": {},
+      "capabilities": {
+       "put": true,
+       "get": true,
+       "head": true,
+       "delete": true,
+       "list": true,
+       "copy": true,
+       "copyIfMatch": true,
+       "presignPut": true,
+       "multipart": true
+      },
+      "operations": {},
+      "limits": [{"metric": "bytes", "window": "none", "max": "10000"}],
+      "leased": 0,
+      "sample": {"p50Ms": 200, "failPpm": 10500, "count": 50, "ageMs": 1000}
+     },
+     {
+      "id": "b",
+      "mode": "active",
+      "priority": 0,
+      "weight": 1,
+      "billingGroup": "b",
+      "domain": "b",
+      "labels": {},
+      "capabilities": {
+       "put": true,
+       "get": true,
+       "head": true,
+       "delete": true,
+       "list": true,
+       "copy": true,
+       "copyIfMatch": true,
+       "presignPut": true,
+       "multipart": true
+      },
+      "operations": {},
+      "limits": [{"metric": "bytes", "window": "none", "max": "10000"}],
+      "leased": 0,
+      "sample": {"p50Ms": 100, "failPpm": 0, "count": 50, "ageMs": 1000}
+     },
+     {
+      "id": "c",
+      "mode": "active",
+      "priority": 0,
+      "weight": 1,
+      "billingGroup": "c",
+      "domain": "c",
+      "labels": {},
+      "capabilities": {
+       "put": true,
+       "get": true,
+       "head": true,
+       "delete": true,
+       "list": true,
+       "copy": true,
+       "copyIfMatch": true,
+       "presignPut": true,
+       "multipart": true
+      },
+      "operations": {},
+      "limits": [],
+      "leased": 0
+     }
+    ],
+    "usage": [
+     {"scope": "a", "metric": "bytes", "window": "none", "committed": "3000", "reserved": "0"},
+     {"scope": "b", "metric": "bytes", "window": "none", "committed": "8000", "reserved": "0"}
+    ]
+   },
+   "expected": {"totals": {"a": 7267, "b": 6966, "c": 6033}}
+  },
+  {
+   "name": "all-cold-and-unknown",
+   "input": {
+    "now": 1798372800000,
+    "policy": {
+     "strategy": "adaptive",
+     "pool": "default",
+     "overwrite": "pinned",
+     "copies": 1,
+     "minWrites": 1,
+     "allowDeferred": false,
+     "quotaMode": "conservative",
+     "policyRevision": "p000000000001",
+     "rules": []
+    },
+    "request": {"namespace": "app", "key": "a/b.txt", "mode": "stream", "size": "1000", "contentType": "text/plain", "tags": {}},
+    "providers": [
+     {
+      "id": "a",
+      "mode": "active",
+      "priority": 0,
+      "weight": 1,
+      "billingGroup": "a",
+      "domain": "a",
+      "labels": {},
+      "capabilities": {
+       "put": true,
+       "get": true,
+       "head": true,
+       "delete": true,
+       "list": true,
+       "copy": true,
+       "copyIfMatch": true,
+       "presignPut": true,
+       "multipart": true
+      },
+      "operations": {},
+      "limits": [],
+      "leased": 0
+     },
+     {
+      "id": "b",
+      "mode": "active",
+      "priority": 0,
+      "weight": 1,
+      "billingGroup": "b",
+      "domain": "b",
+      "labels": {},
+      "capabilities": {
+       "put": true,
+       "get": true,
+       "head": true,
+       "delete": true,
+       "list": true,
+       "copy": true,
+       "copyIfMatch": true,
+       "presignPut": true,
+       "multipart": true
+      },
+      "operations": {},
+      "limits": [],
+      "leased": 0
+     },
+     {
+      "id": "c",
+      "mode": "active",
+      "priority": 0,
+      "weight": 1,
+      "billingGroup": "c",
+      "domain": "c",
+      "labels": {},
+      "capabilities": {
+       "put": true,
+       "get": true,
+       "head": true,
+       "delete": true,
+       "list": true,
+       "copy": true,
+       "copyIfMatch": true,
+       "presignPut": true,
+       "multipart": true
+      },
+      "operations": {},
+      "limits": [],
+      "leased": 0
+     }
+    ],
+    "usage": []
+   },
+   "expected": {"totals": {"a": 6700, "b": 6366, "c": 6033}}
+  },
+  {
+   "name": "cold-sample-is-ignored",
+   "input": {
+    "now": 1798372800000,
+    "policy": {
+     "strategy": "adaptive",
+     "pool": "default",
+     "overwrite": "pinned",
+     "copies": 1,
+     "minWrites": 1,
+     "allowDeferred": false,
+     "quotaMode": "conservative",
+     "policyRevision": "p000000000001",
+     "rules": []
+    },
+    "request": {"namespace": "app", "key": "a/b.txt", "mode": "stream", "size": "1000", "contentType": "text/plain", "tags": {}},
+    "providers": [
+     {
+      "id": "a",
+      "mode": "active",
+      "priority": 0,
+      "weight": 1,
+      "billingGroup": "a",
+      "domain": "a",
+      "labels": {},
+      "capabilities": {
+       "put": true,
+       "get": true,
+       "head": true,
+       "delete": true,
+       "list": true,
+       "copy": true,
+       "copyIfMatch": true,
+       "presignPut": true,
+       "multipart": true
+      },
+      "operations": {},
+      "limits": [],
+      "leased": 0,
+      "sample": {"p50Ms": 1, "failPpm": 0, "count": 9, "ageMs": 1000}
+     },
+     {
+      "id": "b",
+      "mode": "active",
+      "priority": 0,
+      "weight": 1,
+      "billingGroup": "b",
+      "domain": "b",
+      "labels": {},
+      "capabilities": {
+       "put": true,
+       "get": true,
+       "head": true,
+       "delete": true,
+       "list": true,
+       "copy": true,
+       "copyIfMatch": true,
+       "presignPut": true,
+       "multipart": true
+      },
+      "operations": {},
+      "limits": [],
+      "leased": 0,
+      "sample": {"p50Ms": 300, "failPpm": 999999, "count": 50, "ageMs": 1000}
+     }
+    ],
+    "usage": []
+   },
+   "expected": {"totals": {"a": 6700, "b": 5000}}
+  },
+  {
+   "name": "zero-latency",
+   "input": {
+    "now": 1798372800000,
+    "policy": {
+     "strategy": "adaptive",
+     "pool": "default",
+     "overwrite": "pinned",
+     "copies": 1,
+     "minWrites": 1,
+     "allowDeferred": false,
+     "quotaMode": "conservative",
+     "policyRevision": "p000000000001",
+     "rules": []
+    },
+    "request": {"namespace": "app", "key": "a/b.txt", "mode": "stream", "size": "1000", "contentType": "text/plain", "tags": {}},
+    "providers": [
+     {
+      "id": "a",
+      "mode": "active",
+      "priority": 0,
+      "weight": 1,
+      "billingGroup": "a",
+      "domain": "a",
+      "labels": {},
+      "capabilities": {
+       "put": true,
+       "get": true,
+       "head": true,
+       "delete": true,
+       "list": true,
+       "copy": true,
+       "copyIfMatch": true,
+       "presignPut": true,
+       "multipart": true
+      },
+      "operations": {},
+      "limits": [],
+      "leased": 0,
+      "sample": {"p50Ms": 0, "failPpm": 0, "count": 50, "ageMs": 1000}
+     },
+     {
+      "id": "b",
+      "mode": "active",
+      "priority": 0,
+      "weight": 1,
+      "billingGroup": "b",
+      "domain": "b",
+      "labels": {},
+      "capabilities": {
+       "put": true,
+       "get": true,
+       "head": true,
+       "delete": true,
+       "list": true,
+       "copy": true,
+       "copyIfMatch": true,
+       "presignPut": true,
+       "multipart": true
+      },
+      "operations": {},
+      "limits": [],
+      "leased": 0,
+      "sample": {"p50Ms": 3, "failPpm": 0, "count": 50, "ageMs": 1000}
+     }
+    ],
+    "usage": []
+   },
+   "expected": {"totals": {"a": 8500, "b": 5999}}
+  },
+  {
+   "name": "max-zero",
+   "input": {
+    "now": 1798372800000,
+    "policy": {
+     "strategy": "adaptive",
+     "pool": "default",
+     "overwrite": "pinned",
+     "copies": 1,
+     "minWrites": 1,
+     "allowDeferred": false,
+     "quotaMode": "conservative",
+     "policyRevision": "p000000000001",
+     "rules": []
+    },
+    "request": {"namespace": "app", "key": "a/b.txt", "mode": "stream", "size": "0", "contentType": "text/plain", "tags": {}},
+    "providers": [
+     {
+      "id": "a",
+      "mode": "active",
+      "priority": 0,
+      "weight": 1,
+      "billingGroup": "a",
+      "domain": "a",
+      "labels": {},
+      "capabilities": {
+       "put": true,
+       "get": true,
+       "head": true,
+       "delete": true,
+       "list": true,
+       "copy": true,
+       "copyIfMatch": true,
+       "presignPut": true,
+       "multipart": true
+      },
+      "operations": {},
+      "limits": [{"metric": "bytes", "window": "none", "max": "0"}],
+      "leased": 0
+     },
+     {
+      "id": "b",
+      "mode": "active",
+      "priority": 0,
+      "weight": 1,
+      "billingGroup": "b",
+      "domain": "b",
+      "labels": {},
+      "capabilities": {
+       "put": true,
+       "get": true,
+       "head": true,
+       "delete": true,
+       "list": true,
+       "copy": true,
+       "copyIfMatch": true,
+       "presignPut": true,
+       "multipart": true
+      },
+      "operations": {},
+      "limits": [{"metric": "bytes", "window": "none", "max": "1000000000000000"}],
+      "leased": 0
+     }
+    ],
+    "usage": []
+   },
+   "expected": {"totals": {"a": 5200, "b": 7700}}
+  }
+ ]
+}

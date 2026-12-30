@@ -1,0 +1,979 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "urn:bucketweave:v1:snapshot-line",
+ "title": "Line of a snapshot",
+ "description": "The first line, a row, or the last line of a backup that is not encrypted. Of an encrypted one only the first line is JSON.",
+ "$defs": {
+  "int64": {
+   "type": "string",
+   "pattern": "^(0|-?[1-9][0-9]*)$"
+  }
+ },
+ "oneOf": [
+  {
+   "type": "object",
+   "properties": {
+    "bwSnapshot": {
+     "const": "1"
+    },
+    "schemaVersion": {
+     "const": "1"
+    },
+    "createdAt": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Milliseconds since the epoch, UTC"
+    },
+    "features": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "uniqueItems": true
+    },
+    "encrypted": {
+     "type": "boolean"
+    },
+    "namespace": {
+     "type": "string",
+     "pattern": "^[a-z0-9][a-z0-9._-]{0,62}$",
+     "description": "Absent for a whole database"
+    },
+    "generation": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{32}$"
+    },
+    "transform": {
+     "type": "object",
+     "properties": {
+      "chunk": {
+       "type": "string",
+       "pattern": "^(0|[1-9][0-9]*)$"
+      },
+      "codec": {
+       "enum": [
+        "none",
+        "zstd"
+       ]
+      },
+      "enc": {
+       "const": "A256GCM"
+      },
+      "kid": {
+       "type": "string"
+      },
+      "v": {
+       "const": "1"
+      },
+      "wdek": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "chunk",
+      "codec",
+      "enc",
+      "kid",
+      "v",
+      "wdek"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": [
+    "bwSnapshot",
+    "schemaVersion",
+    "createdAt",
+    "features",
+    "encrypted"
+   ],
+   "additionalProperties": false,
+   "if": {
+    "properties": {
+     "encrypted": {
+      "const": true
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "generation",
+     "transform"
+    ]
+   },
+   "else": {
+    "properties": {
+     "generation": false,
+     "transform": false
+    }
+   }
+  },
+  {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "routes"
+    },
+    "r": {
+     "type": "object",
+     "properties": {
+      "namespace": {
+       "type": "string"
+      },
+      "logical_key": {
+       "type": "string"
+      },
+      "state": {
+       "type": "string"
+      },
+      "revision": {
+       "$ref": "#/$defs/int64"
+      },
+      "generation": {
+       "type": "string"
+      },
+      "provider_id": {
+       "type": "string"
+      },
+      "target_fp": {
+       "type": "string"
+      },
+      "physical_key": {
+       "type": "string"
+      },
+      "ownership": {
+       "type": "string"
+      },
+      "size": {
+       "$ref": "#/$defs/int64"
+      },
+      "stored_size": {
+       "$ref": "#/$defs/int64"
+      },
+      "content_type": {
+       "type": "string"
+      },
+      "metadata": {
+       "type": "string"
+      },
+      "tags": {
+       "type": "string"
+      },
+      "copies": {
+       "$ref": "#/$defs/int64"
+      },
+      "policy_revision": {
+       "type": "string"
+      },
+      "created_at": {
+       "$ref": "#/$defs/int64"
+      },
+      "updated_at": {
+       "$ref": "#/$defs/int64"
+      },
+      "provider_version": {
+       "type": "string"
+      },
+      "sha256": {
+       "type": "string"
+      },
+      "etag": {
+       "type": "string"
+      },
+      "transform": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "namespace",
+      "logical_key",
+      "state",
+      "revision",
+      "generation",
+      "provider_id",
+      "target_fp",
+      "physical_key",
+      "ownership",
+      "size",
+      "stored_size",
+      "content_type",
+      "metadata",
+      "tags",
+      "copies",
+      "policy_revision",
+      "created_at",
+      "updated_at"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": [
+    "t",
+    "r"
+   ],
+   "additionalProperties": false
+  },
+  {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "transfers"
+    },
+    "r": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string"
+      },
+      "namespace": {
+       "type": "string"
+      },
+      "logical_key": {
+       "type": "string"
+      },
+      "kind": {
+       "type": "string"
+      },
+      "state": {
+       "type": "string"
+      },
+      "generation": {
+       "type": "string"
+      },
+      "base_revision": {
+       "$ref": "#/$defs/int64"
+      },
+      "provider_id": {
+       "type": "string"
+      },
+      "target_fp": {
+       "type": "string"
+      },
+      "physical_key": {
+       "type": "string"
+      },
+      "size": {
+       "$ref": "#/$defs/int64"
+      },
+      "stored_size": {
+       "$ref": "#/$defs/int64"
+      },
+      "content_type": {
+       "type": "string"
+      },
+      "metadata": {
+       "type": "string"
+      },
+      "tags": {
+       "type": "string"
+      },
+      "charges": {
+       "type": "string"
+      },
+      "attempt": {
+       "$ref": "#/$defs/int64"
+      },
+      "lease_until": {
+       "$ref": "#/$defs/int64"
+      },
+      "fence": {
+       "$ref": "#/$defs/int64"
+      },
+      "next_at": {
+       "$ref": "#/$defs/int64"
+      },
+      "policy_revision": {
+       "type": "string"
+      },
+      "created_at": {
+       "$ref": "#/$defs/int64"
+      },
+      "updated_at": {
+       "$ref": "#/$defs/int64"
+      },
+      "staging_key": {
+       "type": "string"
+      },
+      "provider_version": {
+       "type": "string"
+      },
+      "remote_upload_id": {
+       "type": "string"
+      },
+      "part_size": {
+       "$ref": "#/$defs/int64"
+      },
+      "sha256": {
+       "type": "string"
+      },
+      "etag": {
+       "type": "string"
+      },
+      "transform": {
+       "type": "string"
+      },
+      "caller_scope": {
+       "type": "string"
+      },
+      "idem_key": {
+       "type": "string"
+      },
+      "idem_fp": {
+       "type": "string"
+      },
+      "lease_owner": {
+       "type": "string"
+      },
+      "expires_at": {
+       "$ref": "#/$defs/int64"
+      },
+      "final_after": {
+       "$ref": "#/$defs/int64"
+      },
+      "last_error": {
+       "type": "string"
+      },
+      "result": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "id",
+      "namespace",
+      "logical_key",
+      "kind",
+      "state",
+      "generation",
+      "base_revision",
+      "provider_id",
+      "target_fp",
+      "physical_key",
+      "size",
+      "stored_size",
+      "content_type",
+      "metadata",
+      "tags",
+      "charges",
+      "attempt",
+      "lease_until",
+      "fence",
+      "next_at",
+      "policy_revision",
+      "created_at",
+      "updated_at"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": [
+    "t",
+    "r"
+   ],
+   "additionalProperties": false
+  },
+  {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "usage"
+    },
+    "r": {
+     "type": "object",
+     "properties": {
+      "scope": {
+       "type": "string"
+      },
+      "metric": {
+       "type": "string"
+      },
+      "window_id": {
+       "type": "string"
+      },
+      "reserved": {
+       "$ref": "#/$defs/int64"
+      },
+      "committed": {
+       "$ref": "#/$defs/int64"
+      },
+      "updated_at": {
+       "$ref": "#/$defs/int64"
+      }
+     },
+     "required": [
+      "scope",
+      "metric",
+      "window_id",
+      "reserved",
+      "committed",
+      "updated_at"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": [
+    "t",
+    "r"
+   ],
+   "additionalProperties": false
+  },
+  {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "cursors"
+    },
+    "r": {
+     "type": "object",
+     "properties": {
+      "namespace": {
+       "type": "string"
+      },
+      "name": {
+       "type": "string"
+      },
+      "value": {
+       "type": "string"
+      },
+      "revision": {
+       "$ref": "#/$defs/int64"
+      },
+      "updated_at": {
+       "$ref": "#/$defs/int64"
+      }
+     },
+     "required": [
+      "namespace",
+      "name",
+      "value",
+      "revision",
+      "updated_at"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": [
+    "t",
+    "r"
+   ],
+   "additionalProperties": false
+  },
+  {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "versions"
+    },
+    "r": {
+     "type": "object",
+     "properties": {
+      "namespace": {
+       "type": "string"
+      },
+      "logical_key": {
+       "type": "string"
+      },
+      "revision": {
+       "$ref": "#/$defs/int64"
+      },
+      "generation": {
+       "type": "string"
+      },
+      "kind": {
+       "type": "string"
+      },
+      "provider_id": {
+       "type": "string"
+      },
+      "target_fp": {
+       "type": "string"
+      },
+      "physical_key": {
+       "type": "string"
+      },
+      "ownership": {
+       "type": "string"
+      },
+      "size": {
+       "$ref": "#/$defs/int64"
+      },
+      "stored_size": {
+       "$ref": "#/$defs/int64"
+      },
+      "content_type": {
+       "type": "string"
+      },
+      "metadata": {
+       "type": "string"
+      },
+      "tags": {
+       "type": "string"
+      },
+      "policy_revision": {
+       "type": "string"
+      },
+      "legal_hold": {
+       "$ref": "#/$defs/int64"
+      },
+      "provider_enforced": {
+       "$ref": "#/$defs/int64"
+      },
+      "created_at": {
+       "$ref": "#/$defs/int64"
+      },
+      "updated_at": {
+       "$ref": "#/$defs/int64"
+      },
+      "provider_version": {
+       "type": "string"
+      },
+      "sha256": {
+       "type": "string"
+      },
+      "etag": {
+       "type": "string"
+      },
+      "transform": {
+       "type": "string"
+      },
+      "noncurrent_at": {
+       "$ref": "#/$defs/int64"
+      },
+      "retention_mode": {
+       "type": "string"
+      },
+      "retain_until": {
+       "$ref": "#/$defs/int64"
+      }
+     },
+     "required": [
+      "namespace",
+      "logical_key",
+      "revision",
+      "generation",
+      "kind",
+      "provider_id",
+      "target_fp",
+      "physical_key",
+      "ownership",
+      "size",
+      "stored_size",
+      "content_type",
+      "metadata",
+      "tags",
+      "policy_revision",
+      "legal_hold",
+      "provider_enforced",
+      "created_at",
+      "updated_at"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": [
+    "t",
+    "r"
+   ],
+   "additionalProperties": false
+  },
+  {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "replicas"
+    },
+    "r": {
+     "type": "object",
+     "properties": {
+      "namespace": {
+       "type": "string"
+      },
+      "generation": {
+       "type": "string"
+      },
+      "target_fp": {
+       "type": "string"
+      },
+      "provider_id": {
+       "type": "string"
+      },
+      "logical_key": {
+       "type": "string"
+      },
+      "physical_key": {
+       "type": "string"
+      },
+      "ownership": {
+       "type": "string"
+      },
+      "state": {
+       "type": "string"
+      },
+      "stored_size": {
+       "$ref": "#/$defs/int64"
+      },
+      "charges": {
+       "type": "string"
+      },
+      "created_at": {
+       "$ref": "#/$defs/int64"
+      },
+      "updated_at": {
+       "$ref": "#/$defs/int64"
+      },
+      "provider_version": {
+       "type": "string"
+      },
+      "etag": {
+       "type": "string"
+      },
+      "transfer_id": {
+       "type": "string"
+      },
+      "verified_at": {
+       "$ref": "#/$defs/int64"
+      },
+      "last_error": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "namespace",
+      "generation",
+      "target_fp",
+      "provider_id",
+      "logical_key",
+      "physical_key",
+      "ownership",
+      "state",
+      "stored_size",
+      "charges",
+      "created_at",
+      "updated_at"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": [
+    "t",
+    "r"
+   ],
+   "additionalProperties": false
+  },
+  {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "parts"
+    },
+    "r": {
+     "type": "object",
+     "properties": {
+      "transfer_id": {
+       "type": "string"
+      },
+      "part_number": {
+       "$ref": "#/$defs/int64"
+      },
+      "size": {
+       "$ref": "#/$defs/int64"
+      },
+      "created_at": {
+       "$ref": "#/$defs/int64"
+      },
+      "updated_at": {
+       "$ref": "#/$defs/int64"
+      },
+      "etag": {
+       "type": "string"
+      },
+      "sha256": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "transfer_id",
+      "part_number",
+      "size",
+      "created_at",
+      "updated_at"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": [
+    "t",
+    "r"
+   ],
+   "additionalProperties": false
+  },
+  {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "jobs"
+    },
+    "r": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string"
+      },
+      "namespace": {
+       "type": "string"
+      },
+      "kind": {
+       "type": "string"
+      },
+      "state": {
+       "type": "string"
+      },
+      "params": {
+       "type": "string"
+      },
+      "progress": {
+       "type": "string"
+      },
+      "attempt": {
+       "$ref": "#/$defs/int64"
+      },
+      "lease_until": {
+       "$ref": "#/$defs/int64"
+      },
+      "fence": {
+       "$ref": "#/$defs/int64"
+      },
+      "next_at": {
+       "$ref": "#/$defs/int64"
+      },
+      "created_at": {
+       "$ref": "#/$defs/int64"
+      },
+      "updated_at": {
+       "$ref": "#/$defs/int64"
+      },
+      "dedupe_key": {
+       "type": "string"
+      },
+      "logical_key": {
+       "type": "string"
+      },
+      "generation": {
+       "type": "string"
+      },
+      "provider_id": {
+       "type": "string"
+      },
+      "target_fp": {
+       "type": "string"
+      },
+      "position": {
+       "type": "string"
+      },
+      "lease_owner": {
+       "type": "string"
+      },
+      "last_error": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "id",
+      "namespace",
+      "kind",
+      "state",
+      "params",
+      "progress",
+      "attempt",
+      "lease_until",
+      "fence",
+      "next_at",
+      "created_at",
+      "updated_at"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": [
+    "t",
+    "r"
+   ],
+   "additionalProperties": false
+  },
+  {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "outbox"
+    },
+    "r": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string"
+      },
+      "namespace": {
+       "type": "string"
+      },
+      "logical_key": {
+       "type": "string"
+      },
+      "sequence": {
+       "$ref": "#/$defs/int64"
+      },
+      "event_type": {
+       "type": "string"
+      },
+      "payload": {
+       "type": "string"
+      },
+      "state": {
+       "type": "string"
+      },
+      "attempt": {
+       "$ref": "#/$defs/int64"
+      },
+      "lease_until": {
+       "$ref": "#/$defs/int64"
+      },
+      "fence": {
+       "$ref": "#/$defs/int64"
+      },
+      "next_at": {
+       "$ref": "#/$defs/int64"
+      },
+      "created_at": {
+       "$ref": "#/$defs/int64"
+      },
+      "updated_at": {
+       "$ref": "#/$defs/int64"
+      },
+      "lease_owner": {
+       "type": "string"
+      },
+      "last_error": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "id",
+      "namespace",
+      "logical_key",
+      "sequence",
+      "event_type",
+      "payload",
+      "state",
+      "attempt",
+      "lease_until",
+      "fence",
+      "next_at",
+      "created_at",
+      "updated_at"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": [
+    "t",
+    "r"
+   ],
+   "additionalProperties": false
+  },
+  {
+   "type": "object",
+   "properties": {
+    "t": {
+     "const": "audit"
+    },
+    "r": {
+     "type": "object",
+     "properties": {
+      "namespace": {
+       "type": "string"
+      },
+      "seq": {
+       "$ref": "#/$defs/int64"
+      },
+      "occurred_at": {
+       "$ref": "#/$defs/int64"
+      },
+      "action": {
+       "type": "string"
+      },
+      "outcome": {
+       "type": "string"
+      },
+      "details": {
+       "type": "string"
+      },
+      "prev_hash": {
+       "type": "string"
+      },
+      "hash": {
+       "type": "string"
+      },
+      "actor": {
+       "type": "string"
+      },
+      "logical_key": {
+       "type": "string"
+      },
+      "generation": {
+       "type": "string"
+      },
+      "revision": {
+       "$ref": "#/$defs/int64"
+      },
+      "provider_id": {
+       "type": "string"
+      },
+      "operation_id": {
+       "type": "string"
+      },
+      "code": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "namespace",
+      "seq",
+      "occurred_at",
+      "action",
+      "outcome",
+      "details",
+      "prev_hash",
+      "hash"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": [
+    "t",
+    "r"
+   ],
+   "additionalProperties": false
+  },
+  {
+   "type": "object",
+   "properties": {
+    "end": {
+     "const": true
+    },
+    "rows": {
+     "type": "string",
+     "pattern": "^(0|[1-9][0-9]*)$"
+    },
+    "sha256": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$",
+     "description": "Of all bytes before this line"
+    }
+   },
+   "required": [
+    "end",
+    "rows",
+    "sha256"
+   ],
+   "additionalProperties": false
+  }
+ ]
+}

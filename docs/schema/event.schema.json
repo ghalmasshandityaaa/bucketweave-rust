@@ -1,0 +1,195 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "urn:bucketweave:v1:event",
+ "title": "Event",
+ "description": "What onEvent gets, and the payload of an outbox event.",
+ "type": "object",
+ "properties": {
+  "v": {
+   "const": 1
+  },
+  "id": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{32}$",
+   "description": "The same on every delivery"
+  },
+  "type": {
+   "enum": [
+    "object.created",
+    "object.replaced",
+    "object.deleted",
+    "object.restored",
+    "upload.issued",
+    "upload.completed",
+    "upload.aborted",
+    "upload.rejected",
+    "copy.verified",
+    "copy.quarantined",
+    "copy.repaired",
+    "transfer.uncertain",
+    "provider.attempt",
+    "provider.opened",
+    "provider.closed",
+    "quota.warning",
+    "quota.exhausted",
+    "maintenance.completed",
+    "job.failed",
+    "content.quarantined"
+   ]
+  },
+  "at": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "Milliseconds since the epoch, UTC"
+  },
+  "namespace": {
+   "type": "string",
+   "pattern": "^[a-z0-9][a-z0-9._-]{0,62}$"
+  },
+  "outcome": {
+   "type": "string"
+  },
+  "operationId": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{32}$"
+  },
+  "keyHash": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{16}$"
+  },
+  "key": {
+   "type": "string",
+   "description": "Only with logKeys"
+  },
+  "generation": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{32}$"
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^(0|[1-9][0-9]*)$"
+  },
+  "providerId": {
+   "type": "string",
+   "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$"
+  },
+  "durationMs": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "bytes": {
+   "type": "string",
+   "pattern": "^(0|[1-9][0-9]*)$"
+  },
+  "code": {
+   "type": "string"
+  },
+  "origin": {
+   "enum": [
+    "maintenance",
+    "import"
+   ]
+  }
+ },
+ "required": [
+  "v",
+  "id",
+  "type",
+  "at",
+  "namespace",
+  "outcome"
+ ],
+ "additionalProperties": false,
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "enum": [
+       "quota.warning",
+       "quota.exhausted"
+      ]
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "outcome": {
+      "enum": [
+       "bytes",
+       "objects",
+       "class_a",
+       "class_b",
+       "class_c",
+       "class_d",
+       "requests",
+       "ingress",
+       "egress",
+       "unknown"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "enum": [
+       "provider.opened",
+       "provider.closed"
+      ]
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "outcome": {
+      "enum": [
+       "read",
+       "write",
+       "delete"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "type": {
+      "enum": [
+       "object.created",
+       "object.replaced",
+       "object.deleted",
+       "object.restored",
+       "upload.issued",
+       "upload.completed",
+       "upload.aborted",
+       "upload.rejected",
+       "copy.verified",
+       "copy.quarantined",
+       "copy.repaired",
+       "transfer.uncertain",
+       "provider.attempt",
+       "maintenance.completed",
+       "job.failed",
+       "content.quarantined"
+      ]
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "outcome": {
+      "enum": [
+       "ok",
+       "failed",
+       "denied"
+      ]
+     }
+    }
+   }
+  }
+ ]
+}

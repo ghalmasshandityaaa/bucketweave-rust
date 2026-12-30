@@ -1,0 +1,219 @@
+{
+ "contractVersion": 1,
+ "name": "audit-chain",
+ "description": "Section 16, audit. Rows as column name to value (int64 columns are numbers here) and the hash of each.",
+ "cases": [
+  {
+   "name": "valid",
+   "input": {
+    "rows": [
+     {
+      "namespace": "app",
+      "seq": 1,
+      "occurred_at": 1798372800001,
+      "actor": "user:7",
+      "generation": "00112233445566778899aabbccddeeff",
+      "revision": 1,
+      "provider_id": "r2",
+      "operation_id": "ffeeddccbbaa99887766554433221100",
+      "code": null,
+      "details": "{}",
+      "prev_hash": "",
+      "action": "write",
+      "logical_key": "é.txt",
+      "outcome": "ok",
+      "hash": "5d3c2863e9b56def42c90f079b6ab196502d1d17de8ef0afa7cc83a2bff48686"
+     },
+     {
+      "namespace": "app",
+      "seq": 2,
+      "occurred_at": 1798372800002,
+      "actor": null,
+      "generation": null,
+      "revision": 2,
+      "provider_id": null,
+      "operation_id": null,
+      "code": null,
+      "details": "{}",
+      "prev_hash": "5d3c2863e9b56def42c90f079b6ab196502d1d17de8ef0afa7cc83a2bff48686",
+      "action": "delete",
+      "logical_key": "é.txt",
+      "outcome": "ok",
+      "hash": "6584c1dc1f916456f7313672ca449d56359019dedb1b274a2e8525757217f1ec"
+     },
+     {
+      "namespace": "app",
+      "seq": 3,
+      "occurred_at": 1798372800003,
+      "actor": "user:8",
+      "generation": null,
+      "revision": null,
+      "provider_id": null,
+      "operation_id": null,
+      "code": "ACCESS_DENIED",
+      "details": "{}",
+      "prev_hash": "6584c1dc1f916456f7313672ca449d56359019dedb1b274a2e8525757217f1ec",
+      "action": "read",
+      "logical_key": "é.txt",
+      "outcome": "denied",
+      "hash": "10360255e48b06bc30e30ed47d72f937650ede9bbe1d66803d647917f030b941"
+     }
+    ],
+    "head": "3:10360255e48b06bc30e30ed47d72f937650ede9bbe1d66803d647917f030b941"
+   },
+   "expected": {"valid": true}
+  },
+  {
+   "name": "changed-row",
+   "input": {
+    "rows": [
+     {
+      "namespace": "app",
+      "seq": 1,
+      "occurred_at": 1798372800001,
+      "actor": "user:7",
+      "generation": "00112233445566778899aabbccddeeff",
+      "revision": 1,
+      "provider_id": "r2",
+      "operation_id": "ffeeddccbbaa99887766554433221100",
+      "code": null,
+      "details": "{}",
+      "prev_hash": "",
+      "action": "write",
+      "logical_key": "é.txt",
+      "outcome": "ok",
+      "hash": "5d3c2863e9b56def42c90f079b6ab196502d1d17de8ef0afa7cc83a2bff48686"
+     },
+     {
+      "namespace": "app",
+      "seq": 2,
+      "occurred_at": 1798372800002,
+      "actor": null,
+      "generation": null,
+      "revision": 3,
+      "provider_id": null,
+      "operation_id": null,
+      "code": null,
+      "details": "{}",
+      "prev_hash": "5d3c2863e9b56def42c90f079b6ab196502d1d17de8ef0afa7cc83a2bff48686",
+      "action": "delete",
+      "logical_key": "é.txt",
+      "outcome": "ok",
+      "hash": "6584c1dc1f916456f7313672ca449d56359019dedb1b274a2e8525757217f1ec"
+     },
+     {
+      "namespace": "app",
+      "seq": 3,
+      "occurred_at": 1798372800003,
+      "actor": "user:8",
+      "generation": null,
+      "revision": null,
+      "provider_id": null,
+      "operation_id": null,
+      "code": "ACCESS_DENIED",
+      "details": "{}",
+      "prev_hash": "6584c1dc1f916456f7313672ca449d56359019dedb1b274a2e8525757217f1ec",
+      "action": "read",
+      "logical_key": "é.txt",
+      "outcome": "denied",
+      "hash": "10360255e48b06bc30e30ed47d72f937650ede9bbe1d66803d647917f030b941"
+     }
+    ],
+    "head": "3:10360255e48b06bc30e30ed47d72f937650ede9bbe1d66803d647917f030b941"
+   },
+   "expected": {"valid": false, "firstBadSeq": 2}
+  },
+  {
+   "name": "removed-row",
+   "input": {
+    "rows": [
+     {
+      "namespace": "app",
+      "seq": 1,
+      "occurred_at": 1798372800001,
+      "actor": "user:7",
+      "generation": "00112233445566778899aabbccddeeff",
+      "revision": 1,
+      "provider_id": "r2",
+      "operation_id": "ffeeddccbbaa99887766554433221100",
+      "code": null,
+      "details": "{}",
+      "prev_hash": "",
+      "action": "write",
+      "logical_key": "é.txt",
+      "outcome": "ok",
+      "hash": "5d3c2863e9b56def42c90f079b6ab196502d1d17de8ef0afa7cc83a2bff48686"
+     },
+     {
+      "namespace": "app",
+      "seq": 3,
+      "occurred_at": 1798372800003,
+      "actor": "user:8",
+      "generation": null,
+      "revision": null,
+      "provider_id": null,
+      "operation_id": null,
+      "code": "ACCESS_DENIED",
+      "details": "{}",
+      "prev_hash": "6584c1dc1f916456f7313672ca449d56359019dedb1b274a2e8525757217f1ec",
+      "action": "read",
+      "logical_key": "é.txt",
+      "outcome": "denied",
+      "hash": "10360255e48b06bc30e30ed47d72f937650ede9bbe1d66803d647917f030b941"
+     }
+    ],
+    "head": "3:10360255e48b06bc30e30ed47d72f937650ede9bbe1d66803d647917f030b941"
+   },
+   "expected": {"valid": false, "firstBadSeq": 2}
+  },
+  {
+   "name": "removed-last-row",
+   "input": {
+    "rows": [
+     {
+      "namespace": "app",
+      "seq": 1,
+      "occurred_at": 1798372800001,
+      "actor": "user:7",
+      "generation": "00112233445566778899aabbccddeeff",
+      "revision": 1,
+      "provider_id": "r2",
+      "operation_id": "ffeeddccbbaa99887766554433221100",
+      "code": null,
+      "details": "{}",
+      "prev_hash": "",
+      "action": "write",
+      "logical_key": "é.txt",
+      "outcome": "ok",
+      "hash": "5d3c2863e9b56def42c90f079b6ab196502d1d17de8ef0afa7cc83a2bff48686"
+     },
+     {
+      "namespace": "app",
+      "seq": 2,
+      "occurred_at": 1798372800002,
+      "actor": null,
+      "generation": null,
+      "revision": 2,
+      "provider_id": null,
+      "operation_id": null,
+      "code": null,
+      "details": "{}",
+      "prev_hash": "5d3c2863e9b56def42c90f079b6ab196502d1d17de8ef0afa7cc83a2bff48686",
+      "action": "delete",
+      "logical_key": "é.txt",
+      "outcome": "ok",
+      "hash": "6584c1dc1f916456f7313672ca449d56359019dedb1b274a2e8525757217f1ec"
+     }
+    ],
+    "head": "3:10360255e48b06bc30e30ed47d72f937650ede9bbe1d66803d647917f030b941"
+   },
+   "expected": {"valid": false, "firstBadSeq": 3}
+  },
+  {
+   "name": "empty",
+   "input": {"rows": [], "head": "3:10360255e48b06bc30e30ed47d72f937650ede9bbe1d66803d647917f030b941"},
+   "expected": {"valid": false, "firstBadSeq": 1}
+  },
+  {"name": "nothing-recorded", "input": {"rows": []}, "expected": {"valid": true}}
+ ]
+}

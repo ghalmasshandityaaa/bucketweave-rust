@@ -1,0 +1,376 @@
+{
+ "contractVersion": 1,
+ "name": "attempts",
+ "description": "Section 9, order of targets, budgets and waits of one write. The README describes the fields.",
+ "cases": [
+  {
+   "name": "first-try",
+   "input": {
+    "targets": [{"id": "a", "billingGroup": "a"}, {"id": "b", "billingGroup": "b"}, {"id": "c", "billingGroup": "c"}],
+    "replayable": true,
+    "puts": [{"result": "ok"}],
+    "heads": []
+   },
+   "expected": {"requests": [{"op": "put", "target": "a", "identity": 1, "wait": "none"}], "result": "verifying", "cleanup": []}
+  },
+  {
+   "name": "connect-a-a-b",
+   "input": {
+    "targets": [{"id": "a", "billingGroup": "a"}, {"id": "b", "billingGroup": "b"}, {"id": "c", "billingGroup": "c"}],
+    "replayable": true,
+    "puts": [{"result": "connect"}, {"result": "connect"}, {"result": "ok"}],
+    "heads": []
+   },
+   "expected": {
+    "requests": [
+     {"op": "put", "target": "a", "identity": 1, "wait": "none"},
+     {"op": "put", "target": "a", "identity": 1, "wait": "backoff", "capMs": 100},
+     {"op": "put", "target": "b", "identity": 2, "wait": "none"}
+    ],
+    "result": "verifying",
+    "cleanup": [{"identity": 1, "late": false}]
+   }
+  },
+  {
+   "name": "connect-budget-spent",
+   "input": {
+    "targets": [{"id": "a", "billingGroup": "a"}, {"id": "b", "billingGroup": "b"}, {"id": "c", "billingGroup": "c"}],
+    "replayable": true,
+    "puts": [{"result": "connect"}, {"result": "connect"}, {"result": "connect"}],
+    "heads": []
+   },
+   "expected": {
+    "requests": [
+     {"op": "put", "target": "a", "identity": 1, "wait": "none"},
+     {"op": "put", "target": "a", "identity": 1, "wait": "backoff", "capMs": 100},
+     {"op": "put", "target": "b", "identity": 2, "wait": "none"}
+    ],
+    "error": "PROVIDER_UNAVAILABLE",
+    "cleanup": [{"identity": 1, "late": false}, {"identity": 2, "late": false}]
+   }
+  },
+  {
+   "name": "connect-one-target-has-two-attempts",
+   "input": {"targets": [{"id": "a", "billingGroup": "a"}], "replayable": true, "puts": [{"result": "connect"}, {"result": "connect"}], "heads": []},
+   "expected": {
+    "requests": [
+     {"op": "put", "target": "a", "identity": 1, "wait": "none"},
+     {"op": "put", "target": "a", "identity": 1, "wait": "backoff", "capMs": 100}
+    ],
+    "error": "PROVIDER_UNAVAILABLE",
+    "cleanup": [{"identity": 1, "late": false}]
+   }
+  },
+  {
+   "name": "connect-does-not-consume-a-one-shot-body",
+   "input": {
+    "targets": [{"id": "a", "billingGroup": "a"}, {"id": "b", "billingGroup": "b"}, {"id": "c", "billingGroup": "c"}],
+    "replayable": false,
+    "puts": [{"result": "connect"}, {"result": "ok"}],
+    "heads": []
+   },
+   "expected": {
+    "requests": [
+     {"op": "put", "target": "a", "identity": 1, "wait": "none"},
+     {"op": "put", "target": "a", "identity": 1, "wait": "backoff", "capMs": 100}
+    ],
+    "result": "verifying",
+    "cleanup": []
+   }
+  },
+  {
+   "name": "transient-but-stored",
+   "input": {
+    "targets": [{"id": "a", "billingGroup": "a"}, {"id": "b", "billingGroup": "b"}, {"id": "c", "billingGroup": "c"}],
+    "replayable": true,
+    "puts": [{"result": "transient"}],
+    "heads": [{"result": "ok"}]
+   },
+   "expected": {
+    "requests": [{"op": "put", "target": "a", "identity": 1, "wait": "none"}, {"op": "head", "target": "a", "identity": 1, "wait": "none"}],
+    "result": "verifying",
+    "cleanup": []
+   }
+  },
+  {
+   "name": "transient-absent-retried-in-place",
+   "input": {
+    "targets": [{"id": "a", "billingGroup": "a"}, {"id": "b", "billingGroup": "b"}, {"id": "c", "billingGroup": "c"}],
+    "replayable": true,
+    "puts": [{"result": "transient"}, {"result": "ok"}],
+    "heads": [{"result": "absent"}]
+   },
+   "expected": {
+    "requests": [
+     {"op": "put", "target": "a", "identity": 1, "wait": "none"},
+     {"op": "head", "target": "a", "identity": 1, "wait": "none"},
+     {"op": "put", "target": "a", "identity": 1, "wait": "backoff", "capMs": 100}
+    ],
+    "result": "verifying",
+    "cleanup": []
+   }
+  },
+  {
+   "name": "transient-twice-then-next-target",
+   "input": {
+    "targets": [{"id": "a", "billingGroup": "a"}, {"id": "b", "billingGroup": "b"}, {"id": "c", "billingGroup": "c"}],
+    "replayable": true,
+    "puts": [{"result": "transient"}, {"result": "transient"}, {"result": "ok"}],
+    "heads": [{"result": "absent"}, {"result": "absent"}]
+   },
+   "expected": {
+    "requests": [
+     {"op": "put", "target": "a", "identity": 1, "wait": "none"},
+     {"op": "head", "target": "a", "identity": 1, "wait": "none"},
+     {"op": "put", "target": "a", "identity": 1, "wait": "backoff", "capMs": 100},
+     {"op": "head", "target": "a", "identity": 1, "wait": "none"},
+     {"op": "put", "target": "b", "identity": 2, "wait": "none"}
+    ],
+    "result": "verifying",
+    "cleanup": [{"identity": 1, "late": true}]
+   }
+  },
+  {
+   "name": "transient-absent-then-an-answered-refusal",
+   "input": {
+    "targets": [{"id": "a", "billingGroup": "a"}, {"id": "b", "billingGroup": "b"}, {"id": "c", "billingGroup": "c"}],
+    "replayable": true,
+    "puts": [{"result": "transient"}, {"result": "auth"}],
+    "heads": [{"result": "absent"}]
+   },
+   "expected": {
+    "requests": [
+     {"op": "put", "target": "a", "identity": 1, "wait": "none"},
+     {"op": "head", "target": "a", "identity": 1, "wait": "none"},
+     {"op": "put", "target": "a", "identity": 1, "wait": "backoff", "capMs": 100}
+    ],
+    "error": "PROVIDER_AUTH",
+    "cleanup": [{"identity": 1, "late": true}]
+   }
+  },
+  {
+   "name": "transient-different-gets-a-new-identity",
+   "input": {
+    "targets": [{"id": "a", "billingGroup": "a"}, {"id": "b", "billingGroup": "b"}, {"id": "c", "billingGroup": "c"}],
+    "replayable": true,
+    "puts": [{"result": "transient"}, {"result": "ok"}],
+    "heads": [{"result": "different"}]
+   },
+   "expected": {
+    "requests": [
+     {"op": "put", "target": "a", "identity": 1, "wait": "none"},
+     {"op": "head", "target": "a", "identity": 1, "wait": "none"},
+     {"op": "put", "target": "a", "identity": 2, "wait": "backoff", "capMs": 100}
+    ],
+    "result": "verifying",
+    "cleanup": [{"identity": 1, "late": true}]
+   }
+  },
+  {
+   "name": "transient-budget-spent",
+   "input": {
+    "targets": [{"id": "a", "billingGroup": "a"}, {"id": "b", "billingGroup": "b"}, {"id": "c", "billingGroup": "c"}],
+    "replayable": true,
+    "puts": [{"result": "transient"}, {"result": "transient"}, {"result": "transient"}],
+    "heads": [{"result": "absent"}, {"result": "absent"}, {"result": "absent"}]
+   },
+   "expected": {
+    "requests": [
+     {"op": "put", "target": "a", "identity": 1, "wait": "none"},
+     {"op": "head", "target": "a", "identity": 1, "wait": "none"},
+     {"op": "put", "target": "a", "identity": 1, "wait": "backoff", "capMs": 100},
+     {"op": "head", "target": "a", "identity": 1, "wait": "none"},
+     {"op": "put", "target": "b", "identity": 2, "wait": "none"},
+     {"op": "head", "target": "b", "identity": 2, "wait": "none"}
+    ],
+    "error": "PROVIDER_UNAVAILABLE",
+    "cleanup": [{"identity": 1, "late": true}, {"identity": 2, "late": true}]
+   }
+  },
+  {
+   "name": "transient-one-shot-body",
+   "input": {
+    "targets": [{"id": "a", "billingGroup": "a"}, {"id": "b", "billingGroup": "b"}, {"id": "c", "billingGroup": "c"}],
+    "replayable": false,
+    "puts": [{"result": "transient"}],
+    "heads": [{"result": "absent"}]
+   },
+   "expected": {
+    "requests": [{"op": "put", "target": "a", "identity": 1, "wait": "none"}, {"op": "head", "target": "a", "identity": 1, "wait": "none"}],
+    "error": "REPLAY_REQUIRED",
+    "cleanup": [{"identity": 1, "late": true}]
+   }
+  },
+  {
+   "name": "transient-one-shot-body-but-stored",
+   "input": {
+    "targets": [{"id": "a", "billingGroup": "a"}, {"id": "b", "billingGroup": "b"}, {"id": "c", "billingGroup": "c"}],
+    "replayable": false,
+    "puts": [{"result": "transient"}],
+    "heads": [{"result": "ok"}]
+   },
+   "expected": {
+    "requests": [{"op": "put", "target": "a", "identity": 1, "wait": "none"}, {"op": "head", "target": "a", "identity": 1, "wait": "none"}],
+    "result": "verifying",
+    "cleanup": []
+   }
+  },
+  {
+   "name": "head-answers-at-its-third-attempt",
+   "input": {
+    "targets": [{"id": "a", "billingGroup": "a"}, {"id": "b", "billingGroup": "b"}, {"id": "c", "billingGroup": "c"}],
+    "replayable": true,
+    "puts": [{"result": "transient"}],
+    "heads": [{"result": "transient"}, {"result": "connect"}, {"result": "ok"}]
+   },
+   "expected": {
+    "requests": [
+     {"op": "put", "target": "a", "identity": 1, "wait": "none"},
+     {"op": "head", "target": "a", "identity": 1, "wait": "none"},
+     {"op": "head", "target": "a", "identity": 1, "wait": "backoff", "capMs": 100},
+     {"op": "head", "target": "a", "identity": 1, "wait": "backoff", "capMs": 200}
+    ],
+    "result": "verifying",
+    "cleanup": []
+   }
+  },
+  {
+   "name": "head-budget-spent-is-uncertain",
+   "input": {
+    "targets": [{"id": "a", "billingGroup": "a"}, {"id": "b", "billingGroup": "b"}, {"id": "c", "billingGroup": "c"}],
+    "replayable": true,
+    "puts": [{"result": "transient"}],
+    "heads": [{"result": "transient"}, {"result": "transient"}, {"result": "transient"}]
+   },
+   "expected": {
+    "requests": [
+     {"op": "put", "target": "a", "identity": 1, "wait": "none"},
+     {"op": "head", "target": "a", "identity": 1, "wait": "none"},
+     {"op": "head", "target": "a", "identity": 1, "wait": "backoff", "capMs": 100},
+     {"op": "head", "target": "a", "identity": 1, "wait": "backoff", "capMs": 200}
+    ],
+    "error": "UNCERTAIN",
+    "cleanup": []
+   }
+  },
+  {
+   "name": "throttled-with-retry-after-changes-target",
+   "input": {
+    "targets": [{"id": "a", "billingGroup": "a"}, {"id": "b", "billingGroup": "b"}, {"id": "c", "billingGroup": "c"}],
+    "replayable": true,
+    "puts": [{"result": "throttled", "retryAfterMs": 1000}, {"result": "ok"}],
+    "heads": []
+   },
+   "expected": {
+    "requests": [{"op": "put", "target": "a", "identity": 1, "wait": "none"}, {"op": "put", "target": "b", "identity": 2, "wait": "none"}],
+    "result": "verifying",
+    "cleanup": [{"identity": 1, "late": false}]
+   }
+  },
+  {
+   "name": "throttled-then-retry-at-the-second-target-a-b-b",
+   "input": {
+    "targets": [{"id": "a", "billingGroup": "a"}, {"id": "b", "billingGroup": "b"}, {"id": "c", "billingGroup": "c"}],
+    "replayable": true,
+    "puts": [{"result": "throttled", "retryAfterMs": 1000}, {"result": "connect"}, {"result": "ok"}],
+    "heads": []
+   },
+   "expected": {
+    "requests": [
+     {"op": "put", "target": "a", "identity": 1, "wait": "none"},
+     {"op": "put", "target": "b", "identity": 2, "wait": "none"},
+     {"op": "put", "target": "b", "identity": 2, "wait": "backoff", "capMs": 200}
+    ],
+    "result": "verifying",
+    "cleanup": [{"identity": 1, "late": false}]
+   }
+  },
+  {
+   "name": "throttled-with-retry-after-only-one-target",
+   "input": {
+    "targets": [{"id": "a", "billingGroup": "a"}],
+    "replayable": true,
+    "puts": [{"result": "throttled", "retryAfterMs": 1000}, {"result": "ok"}],
+    "heads": []
+   },
+   "expected": {
+    "requests": [{"op": "put", "target": "a", "identity": 1, "wait": "none"}, {"op": "put", "target": "a", "identity": 1, "wait": "retry-after"}],
+    "result": "verifying",
+    "cleanup": []
+   }
+  },
+  {
+   "name": "throttled-without-retry-after-stays",
+   "input": {
+    "targets": [{"id": "a", "billingGroup": "a"}, {"id": "b", "billingGroup": "b"}, {"id": "c", "billingGroup": "c"}],
+    "replayable": true,
+    "puts": [{"result": "throttled"}, {"result": "ok"}],
+    "heads": []
+   },
+   "expected": {
+    "requests": [
+     {"op": "put", "target": "a", "identity": 1, "wait": "none"},
+     {"op": "put", "target": "a", "identity": 1, "wait": "backoff", "capMs": 100}
+    ],
+    "result": "verifying",
+    "cleanup": []
+   }
+  },
+  {
+   "name": "quota-skips-the-billing-group",
+   "input": {
+    "targets": [{"id": "a", "billingGroup": "g"}, {"id": "b", "billingGroup": "g"}, {"id": "c", "billingGroup": "h"}],
+    "replayable": true,
+    "puts": [{"result": "quota"}, {"result": "ok"}],
+    "heads": []
+   },
+   "expected": {
+    "requests": [{"op": "put", "target": "a", "identity": 1, "wait": "none"}, {"op": "put", "target": "c", "identity": 2, "wait": "none"}],
+    "result": "verifying",
+    "cleanup": [{"identity": 1, "late": false}]
+   }
+  },
+  {
+   "name": "quota-no-other-billing-group",
+   "input": {
+    "targets": [{"id": "a", "billingGroup": "g"}, {"id": "b", "billingGroup": "g"}],
+    "replayable": true,
+    "puts": [{"result": "quota"}],
+    "heads": []
+   },
+   "expected": {
+    "requests": [{"op": "put", "target": "a", "identity": 1, "wait": "none"}],
+    "error": "PROVIDER_QUOTA",
+    "cleanup": [{"identity": 1, "late": false}]
+   }
+  },
+  {
+   "name": "auth-stops",
+   "input": {
+    "targets": [{"id": "a", "billingGroup": "a"}, {"id": "b", "billingGroup": "b"}, {"id": "c", "billingGroup": "c"}],
+    "replayable": true,
+    "puts": [{"result": "auth"}],
+    "heads": []
+   },
+   "expected": {
+    "requests": [{"op": "put", "target": "a", "identity": 1, "wait": "none"}],
+    "error": "PROVIDER_AUTH",
+    "cleanup": [{"identity": 1, "late": false}]
+   }
+  },
+  {
+   "name": "invalid-stops",
+   "input": {
+    "targets": [{"id": "a", "billingGroup": "a"}, {"id": "b", "billingGroup": "b"}, {"id": "c", "billingGroup": "c"}],
+    "replayable": true,
+    "puts": [{"result": "invalid"}],
+    "heads": []
+   },
+   "expected": {
+    "requests": [{"op": "put", "target": "a", "identity": 1, "wait": "none"}],
+    "error": "PROVIDER_REJECTED",
+    "cleanup": [{"identity": 1, "late": false}]
+   }
+  }
+ ]
+}

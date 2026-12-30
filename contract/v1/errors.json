@@ -1,0 +1,306 @@
+{
+ "contractVersion": 1,
+ "errors": [
+  {
+   "code": "ACCESS_DENIED",
+   "message": "Access denied.",
+   "retryable": false,
+   "uncertain": false,
+   "meaning": "The authorizer denied, threw, or got no principal. Never says whether the object exists."
+  },
+  {
+   "code": "CATALOG_UNAVAILABLE",
+   "message": "The catalog database is unavailable.",
+   "retryable": true,
+   "uncertain": false,
+   "meaning": "A catalog query or transaction failed, or writes are paused by meta:fence. Providers are never probed instead."
+  },
+  {"code": "CLOSED", "message": "The client is closed.", "retryable": false, "uncertain": false, "meaning": "Any call after close."},
+  {
+   "code": "CONFIG_CONFLICT",
+   "message": "The configuration conflicts with the recorded one.",
+   "retryable": false,
+   "uncertain": false,
+   "meaning": "A provider id now points at another target, or namespace or database changed on reload."
+  },
+  {
+   "code": "CONFLICT",
+   "message": "The object or operation was changed by someone else.",
+   "retryable": false,
+   "uncertain": false,
+   "meaning": "ifAbsent, ifGeneration or ifRevision failed, the revision guard failed at publication, the upload is already finished, or a snapshot is older than allowed."
+  },
+  {
+   "code": "CONTENT_CHECK_FAILED",
+   "message": "The content check could not be completed.",
+   "retryable": true,
+   "uncertain": false,
+   "meaning": "The content policy threw or timed out. Nothing was published. A put needs a new idempotency token; completeUpload can be repeated until the ticket expires, a multipart completion at any time. Also when this client has no policy and the upload needs one."
+  },
+  {
+   "code": "CONTENT_REJECTED",
+   "message": "The content was rejected.",
+   "retryable": false,
+   "uncertain": false,
+   "meaning": "The content policy said no. Nothing was published."
+  },
+  {
+   "code": "EXPIRED",
+   "message": "The upload has expired.",
+   "retryable": false,
+   "uncertain": false,
+   "meaning": "completeUpload came later than expires_at plus the grace time."
+  },
+  {
+   "code": "IDEMPOTENCY_MISMATCH",
+   "message": "The idempotency token was used for a different request.",
+   "retryable": false,
+   "uncertain": false,
+   "meaning": "Same token, other request fingerprint."
+  },
+  {
+   "code": "INTEGRITY",
+   "message": "The stored bytes do not match what was declared or recorded.",
+   "retryable": false,
+   "uncertain": false,
+   "meaning": "Size, checksum, content type or authentication tag differs."
+  },
+  {
+   "code": "INVALID_ARGUMENT",
+   "message": "An argument is invalid.",
+   "retryable": false,
+   "uncertain": false,
+   "meaning": "Bad key, namespace, limit, metadata or response header value. Names the argument, never its value."
+  },
+  {
+   "code": "INVALID_CONFIG",
+   "message": "The configuration is invalid.",
+   "retryable": false,
+   "uncertain": false,
+   "meaning": "Names the path of the field, never its value."
+  },
+  {
+   "code": "INVALID_CURSOR",
+   "message": "The list cursor is invalid for this request.",
+   "retryable": false,
+   "uncertain": false,
+   "meaning": "Malformed, or made for another namespace, prefix or delimiter."
+  },
+  {
+   "code": "INVALID_RANGE",
+   "message": "The requested range cannot be satisfied.",
+   "retryable": false,
+   "uncertain": false,
+   "meaning": "The range is malformed or starts at or after the end of the object."
+  },
+  {
+   "code": "IN_PROGRESS",
+   "message": "The same operation is still running.",
+   "retryable": true,
+   "uncertain": false,
+   "meaning": "Another caller holds the lease of the transfer with this token."
+  },
+  {
+   "code": "KEY_UNAVAILABLE",
+   "message": "The encryption key is unavailable.",
+   "retryable": false,
+   "uncertain": false,
+   "meaning": "Unknown kid, or the wrapped data key does not authenticate."
+  },
+  {
+   "code": "LENGTH_REQUIRED",
+   "message": "The size of the body must be known.",
+   "retryable": false,
+   "uncertain": false,
+   "meaning": "A stream was given without a size."
+  },
+  {
+   "code": "NOT_FOUND",
+   "message": "The object or operation was not found.",
+   "retryable": false,
+   "uncertain": false,
+   "meaning": "No route, a tombstone, or an upload that belongs to another caller scope."
+  },
+  {
+   "code": "NOT_MODIFIED",
+   "message": "The object has not changed.",
+   "retryable": false,
+   "uncertain": false,
+   "meaning": "ifNoneMatchGeneration matched. A normal answer, delivered as a code."
+  },
+  {
+   "code": "NOT_UPLOADED",
+   "message": "The file has not been uploaded yet.",
+   "retryable": true,
+   "uncertain": false,
+   "meaning": "completeUpload found no staging object. The ticket stays valid."
+  },
+  {
+   "code": "NO_ELIGIBLE_PROVIDER",
+   "message": "No provider can take this object.",
+   "retryable": false,
+   "uncertain": false,
+   "meaning": "Carries reasons: provider id to exclusion reason."
+  },
+  {
+   "code": "PARTIAL_READ",
+   "message": "The download stopped before the end.",
+   "retryable": true,
+   "uncertain": false,
+   "meaning": "Carries bytesDelivered."
+  },
+  {
+   "code": "POLICY_CONFLICT",
+   "message": "The limits of a billing group differ from the recorded ones.",
+   "retryable": false,
+   "uncertain": false,
+   "meaning": "Open with adoptPolicy to accept the new limits."
+  },
+  {
+   "code": "PROVIDER_AUTH",
+   "message": "The provider refused the credentials.",
+   "retryable": false,
+   "uncertain": false,
+   "meaning": "Failure class auth."
+  },
+  {
+   "code": "PROVIDER_QUOTA",
+   "message": "The provider's quota is exhausted.",
+   "retryable": false,
+   "uncertain": false,
+   "meaning": "Failure class quota, and no other billing group could take the write."
+  },
+  {
+   "code": "PROVIDER_REJECTED",
+   "message": "The provider rejected the request.",
+   "retryable": false,
+   "uncertain": false,
+   "meaning": "Failure class invalid, except for an operation the provider does not implement."
+  },
+  {
+   "code": "PROVIDER_UNAVAILABLE",
+   "message": "The provider could not be reached or failed.",
+   "retryable": true,
+   "uncertain": false,
+   "meaning": "Failure class connect or transient, after the retry budget is spent and the outcome is known."
+  },
+  {
+   "code": "REPLAY_REQUIRED",
+   "message": "The upload must be repeated with a new body.",
+   "retryable": false,
+   "uncertain": false,
+   "meaning": "A one-shot stream was consumed by a failed attempt. The cause names the class of that failure."
+  },
+  {
+   "code": "RETENTION",
+   "message": "The version is under retention or legal hold.",
+   "retryable": false,
+   "uncertain": false,
+   "meaning": "Refused by every path that would delete the bytes."
+  },
+  {
+   "code": "ROUTE_UNAVAILABLE",
+   "message": "The recorded location of the object is unavailable.",
+   "retryable": false,
+   "uncertain": false,
+   "meaning": "The provider is not configured or disabled, or it answered 404 for a recorded copy (cause missing)."
+  },
+  {
+   "code": "SCHEMA",
+   "message": "The catalog schema does not fit this version.",
+   "retryable": false,
+   "uncertain": false,
+   "meaning": "Checksum drift, a missing migration, or a newer schema than this engine may use."
+  },
+  {
+   "code": "THROTTLED",
+   "message": "The provider asks to slow down.",
+   "retryable": true,
+   "uncertain": false,
+   "meaning": "Failure class throttled; carries retryAfterMs when the provider gave a time."
+  },
+  {
+   "code": "TIMEOUT",
+   "message": "The operation ran out of time.",
+   "retryable": true,
+   "uncertain": false,
+   "meaning": "The deadline passed and it is known that nothing was published."
+  },
+  {
+   "code": "UNCERTAIN",
+   "message": "The outcome of the operation is unknown.",
+   "retryable": false,
+   "uncertain": true,
+   "meaning": "Look it up by operationId, or repeat with the same idempotency token. Never repeat blindly."
+  },
+  {
+   "code": "UNSUPPORTED",
+   "message": "This is not supported here.",
+   "retryable": false,
+   "uncertain": false,
+   "meaning": "Names the capability, feature or object property. Also a provider answering 501."
+  }
+ ],
+ "reasons": {
+  "exclusion": [
+   {"reason": "DISABLED", "meaning": "Mode disabled."},
+   {"reason": "READ_ONLY", "meaning": "Mode read-only."},
+   {"reason": "CORDONED", "meaning": "Mode cordoned."},
+   {"reason": "NOT_ALLOWED", "meaning": "Outside the providers or labels of the request, or against a policy rule."},
+   {"reason": "UNSUPPORTED_CAPABILITY", "meaning": "Lacks a capability the mode needs; unverified counts as lacking."},
+   {"reason": "OBJECT_TOO_LARGE", "meaning": "Physical size above maxObjectBytes, or above maxPutBytes outside multipart."},
+   {"reason": "UNHEALTHY", "meaning": "Breaker open for writes."},
+   {"reason": "THROTTLED", "meaning": "A Retry-After time lies ahead."},
+   {"reason": "SUSPENDED", "meaning": "Writes suspended after an upstream quota failure."},
+   {"reason": "UNKNOWN_LIMIT", "meaning": "Strict quota mode and no bytes limit."},
+   {"reason": "INSUFFICIENT_STORAGE", "meaning": "Bytes or objects would go over the limit."},
+   {"reason": "BUDGET_EXHAUSTED", "meaning": "Another metric would go over its limit."}
+  ],
+  "unselected": [
+   {"reason": "RANKED_LOWER", "meaning": "Eligible, but another target was preferred."},
+   {"reason": "NO_INDEPENDENT_SET", "meaning": "Eligible alone, but no set of enough targets was possible."}
+  ],
+  "selected": [
+   {"reason": "FIRST_ELIGIBLE", "strategy": "priority"},
+   {"reason": "ROUND_ROBIN", "strategy": "round-robin"},
+   {"reason": "WEIGHTED", "strategy": "weighted"},
+   {"reason": "LEAST_USED", "strategy": "spread"},
+   {"reason": "MOST_REMAINING", "strategy": "most-remaining"},
+   {"reason": "LEAST_ACTIVE", "strategy": "least-active"},
+   {"reason": "FASTEST", "strategy": "latency"},
+   {"reason": "CHEAPEST", "strategy": "cost"},
+   {"reason": "FREE_FIRST", "strategy": "free-first"},
+   {"reason": "AFFINITY", "strategy": "rendezvous"},
+   {"reason": "ADAPTIVE", "strategy": "adaptive"},
+   {"reason": "CUSTOM", "strategy": "custom"}
+  ]
+ },
+ "failureClasses": [
+  {"class": "connect", "sameTarget": "retry", "otherTarget": "yes", "code": "PROVIDER_UNAVAILABLE"},
+  {"class": "throttled", "sameTarget": "retry-after", "otherTarget": "if-replayable", "code": "THROTTLED"},
+  {"class": "transient", "sameTarget": "reconcile-then-retry", "otherTarget": "after-reconcile", "code": "PROVIDER_UNAVAILABLE"},
+  {"class": "quota", "sameTarget": "suspend-writes", "otherTarget": "other-billing-group", "code": "PROVIDER_QUOTA"},
+  {"class": "auth", "sameTarget": "stop", "otherTarget": "no", "code": "PROVIDER_AUTH"},
+  {"class": "invalid", "sameTarget": "stop", "otherTarget": "no", "code": "PROVIDER_REJECTED"},
+  {"class": "missing", "sameTarget": "flag-drift", "otherTarget": "verified-copy", "code": "ROUTE_UNAVAILABLE"},
+  {"class": "integrity", "sameTarget": "cleanup-then-retry-if-replayable", "otherTarget": "verified-copy", "code": "INTEGRITY"}
+ ],
+ "failureCodeOverrides": [{"class": "invalid", "status": 501, "upstreamCode": "NotImplemented", "code": "UNSUPPORTED"}],
+ "upstreamCodes": {
+  "quota": ["InsufficientStorage", "QuotaExceeded", "XMinioAdminBucketQuotaExceeded", "XMinioStorageFull"],
+  "throttled": ["SlowDown", "SlowDownRead", "SlowDownWrite", "TooManyRequests"],
+  "auth": [
+   "AccessDenied",
+   "AuthorizationHeaderMalformed",
+   "ExpiredToken",
+   "InvalidAccessKeyId",
+   "InvalidToken",
+   "RequestTimeTooSkewed",
+   "SignatureDoesNotMatch"
+  ],
+  "integrity": ["BadDigest", "XAmzContentChecksumMismatch", "XAmzContentSHA256Mismatch"],
+  "transient": ["InternalError", "RequestTimeout", "ServiceUnavailable"],
+  "invalid": ["NotImplemented"]
+ },
+ "upstreamQuotaMessages": [{"code": "AccessDenied", "contains": "cap exceeded"}]
+}

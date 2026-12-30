@@ -1,0 +1,121 @@
+{
+ "contractVersion": 1,
+ "name": "costs",
+ "description": "Section 8.4. `estimate` is nano-USD; absent when a needed price is missing.",
+ "cases": [
+  {
+   "name": "stream",
+   "input": {"mode": "stream", "size": "12582912", "costs": {"storageGbMonth": "15000000", "perPut": "4500", "perCopy": "4500", "perHead": "360"}},
+   "expected": {"estimate": "198103"}
+  },
+  {
+   "name": "direct",
+   "input": {"mode": "direct", "size": "12582912", "costs": {"storageGbMonth": "15000000", "perPut": "4500", "perCopy": "4500", "perHead": "360"}},
+   "expected": {"estimate": "198463"}
+  },
+  {
+   "name": "multipart",
+   "input": {
+    "mode": "multipart",
+    "size": "12582912",
+    "costs": {"storageGbMonth": "15000000", "perPut": "4500", "perCopy": "4500", "perHead": "360"},
+    "partSize": "5242880"
+   },
+   "expected": {"estimate": "211603"}
+  },
+  {
+   "name": "native-copy",
+   "input": {
+    "mode": "native-copy",
+    "size": "12582912",
+    "costs": {"storageGbMonth": "15000000", "perPut": "4500", "perCopy": "4500", "perHead": "360"}
+   },
+   "expected": {"estimate": "193603"}
+  },
+  {
+   "name": "streamed-copy",
+   "input": {
+    "mode": "streamed-copy",
+    "size": "12582912",
+    "costs": {"storageGbMonth": "15000000", "perPut": "4500", "perCopy": "4500", "perHead": "360"}
+   },
+   "expected": {"estimate": "198103"}
+  },
+  {
+   "name": "rounded-down-once-at-the-end",
+   "input": {
+    "mode": "stream",
+    "size": "1",
+    "costs": {"storageGbMonth": "15000000", "perPut": "4500", "perCopy": "4500", "perHead": "360", "horizonMonths": 66}
+   },
+   "expected": {"estimate": "9360"}
+  },
+  {
+   "name": "rounded-down-just-below-one",
+   "input": {
+    "mode": "stream",
+    "size": "1",
+    "costs": {"storageGbMonth": "15000000", "perPut": "4500", "perCopy": "4500", "perHead": "360", "horizonMonths": 67}
+   },
+   "expected": {"estimate": "9361"}
+  },
+  {
+   "name": "horizon",
+   "input": {
+    "mode": "stream",
+    "size": "1000000000",
+    "costs": {"storageGbMonth": "15000000", "perPut": "4500", "perCopy": "4500", "perHead": "360", "horizonMonths": 12}
+   },
+   "expected": {"estimate": "180009360"}
+  },
+  {
+   "name": "empty-object",
+   "input": {"mode": "stream", "size": "0", "costs": {"storageGbMonth": "15000000", "perPut": "4500", "perCopy": "4500", "perHead": "360"}},
+   "expected": {"estimate": "9360"}
+  },
+  {
+   "name": "free",
+   "input": {"mode": "stream", "size": "1000000000000", "costs": {"storageGbMonth": "0", "perPut": "0", "perCopy": "0", "perHead": "0"}},
+   "expected": {"estimate": "0"}
+  },
+  {
+   "name": "above-2-to-the-63-before-division",
+   "input": {
+    "mode": "stream",
+    "size": "5497558138880",
+    "costs": {"storageGbMonth": "15000000", "perPut": "4500", "perCopy": "4500", "perHead": "360", "horizonMonths": 120}
+   },
+   "expected": {"estimate": "9895604659344"}
+  },
+  {
+   "name": "egress-price-is-not-used",
+   "input": {
+    "mode": "stream",
+    "size": "1000",
+    "costs": {"storageGbMonth": "15000000", "perPut": "4500", "perCopy": "4500", "perHead": "360", "egressGb": "90000000"}
+   },
+   "expected": {"estimate": "9375"}
+  },
+  {
+   "name": "missing-storage-price",
+   "input": {"mode": "stream", "size": "1000", "costs": {"perPut": "4500", "perCopy": "4500", "perHead": "360"}},
+   "expected": {}
+  },
+  {
+   "name": "missing-head-price",
+   "input": {"mode": "stream", "size": "1000", "costs": {"storageGbMonth": "15000000", "perPut": "4500", "perCopy": "4500"}},
+   "expected": {}
+  },
+  {
+   "name": "missing-copy-price-not-needed",
+   "input": {"mode": "stream", "size": "1000", "costs": {"storageGbMonth": "15000000", "perPut": "4500", "perHead": "360"}},
+   "expected": {"estimate": "9375"}
+  },
+  {
+   "name": "missing-copy-price-needed",
+   "input": {"mode": "direct", "size": "1000", "costs": {"storageGbMonth": "15000000", "perPut": "4500", "perHead": "360"}},
+   "expected": {}
+  },
+  {"name": "no-prices", "input": {"mode": "stream", "size": "1000", "costs": {}}, "expected": {}}
+ ]
+}

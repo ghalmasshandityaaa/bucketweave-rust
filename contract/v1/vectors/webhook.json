@@ -1,0 +1,105 @@
+{
+ "contractVersion": 1,
+ "name": "webhook",
+ "description": "EXTENSIONS.md section 10. Kind `sign`: value of the bw-signature header. Kind `verify`: is it accepted at `now`.",
+ "cases": [
+  {
+   "name": "sign",
+   "input": {"kind": "sign", "secret": "whsec-test-é", "t": 1798372800000, "bodyHex": "7b226b6579223a22c3a9222c2276223a317d"},
+   "expected": {"header": "t=1798372800000,v1=ba89d3717917b51de97f7fbfe9415cd96ddc67974f446082edebdda1e6f15c57"}
+  },
+  {
+   "name": "sign-empty-body",
+   "input": {"kind": "sign", "secret": "whsec-test-é", "t": 1798372800000, "bodyHex": ""},
+   "expected": {"header": "t=1798372800000,v1=cc9c0f1a429b46cf92a0022d913a4be571495ed7ae5f9180c2317df78ddd6c07"}
+  },
+  {
+   "name": "verify-valid",
+   "input": {
+    "kind": "verify",
+    "secret": "whsec-test-é",
+    "header": "t=1798372800000,v1=ba89d3717917b51de97f7fbfe9415cd96ddc67974f446082edebdda1e6f15c57",
+    "bodyHex": "7b226b6579223a22c3a9222c2276223a317d",
+    "now": 1798372800000
+   },
+   "expected": {"valid": true}
+  },
+  {
+   "name": "verify-at-the-tolerance",
+   "input": {
+    "kind": "verify",
+    "secret": "whsec-test-é",
+    "header": "t=1798372800000,v1=ba89d3717917b51de97f7fbfe9415cd96ddc67974f446082edebdda1e6f15c57",
+    "bodyHex": "7b226b6579223a22c3a9222c2276223a317d",
+    "now": 1798373100000
+   },
+   "expected": {"valid": true}
+  },
+  {
+   "name": "verify-too-old",
+   "input": {
+    "kind": "verify",
+    "secret": "whsec-test-é",
+    "header": "t=1798372800000,v1=ba89d3717917b51de97f7fbfe9415cd96ddc67974f446082edebdda1e6f15c57",
+    "bodyHex": "7b226b6579223a22c3a9222c2276223a317d",
+    "now": 1798373100001
+   },
+   "expected": {"valid": false}
+  },
+  {
+   "name": "verify-too-far-ahead",
+   "input": {
+    "kind": "verify",
+    "secret": "whsec-test-é",
+    "header": "t=1798372800000,v1=ba89d3717917b51de97f7fbfe9415cd96ddc67974f446082edebdda1e6f15c57",
+    "bodyHex": "7b226b6579223a22c3a9222c2276223a317d",
+    "now": 1798372499999
+   },
+   "expected": {"valid": false}
+  },
+  {
+   "name": "verify-changed-body",
+   "input": {
+    "kind": "verify",
+    "secret": "whsec-test-é",
+    "header": "t=1798372800000,v1=ba89d3717917b51de97f7fbfe9415cd96ddc67974f446082edebdda1e6f15c57",
+    "bodyHex": "7b226b6579223a22c3a9222c2276223a317d20",
+    "now": 1798372800000
+   },
+   "expected": {"valid": false}
+  },
+  {
+   "name": "verify-changed-time",
+   "input": {
+    "kind": "verify",
+    "secret": "whsec-test-é",
+    "header": "t=1798372800001,v1=ba89d3717917b51de97f7fbfe9415cd96ddc67974f446082edebdda1e6f15c57",
+    "bodyHex": "7b226b6579223a22c3a9222c2276223a317d",
+    "now": 1798372800000
+   },
+   "expected": {"valid": false}
+  },
+  {
+   "name": "verify-changed-signature",
+   "input": {
+    "kind": "verify",
+    "secret": "whsec-test-é",
+    "header": "t=1798372800000,v1=ba89d3717917b51de97f7fbfe9415cd96ddc67974f446082edebdda1e6f15c50",
+    "bodyHex": "7b226b6579223a22c3a9222c2276223a317d",
+    "now": 1798372800000
+   },
+   "expected": {"valid": false}
+  },
+  {
+   "name": "verify-no-signature",
+   "input": {
+    "kind": "verify",
+    "secret": "whsec-test-é",
+    "header": "t=1798372800000",
+    "bodyHex": "7b226b6579223a22c3a9222c2276223a317d",
+    "now": 1798372800000
+   },
+   "expected": {"valid": false}
+  }
+ ]
+}

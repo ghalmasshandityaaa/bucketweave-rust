@@ -1,0 +1,262 @@
+{
+ "contractVersion": 1,
+ "name": "bounds",
+ "description": "Section 4, bounds. The README describes the kinds.",
+ "cases": [
+  {"name": "size-zero", "input": {"kind": "size", "size": "0"}, "expected": {"valid": true}},
+  {"name": "size-largest", "input": {"kind": "size", "size": "1125899906842624"}, "expected": {"valid": true}},
+  {"name": "size-one-over", "input": {"kind": "size", "size": "1125899906842625"}, "expected": {"error": "INVALID_ARGUMENT"}},
+  {"name": "size-above-2-to-the-53", "input": {"kind": "size", "size": "9007199254740993"}, "expected": {"error": "INVALID_ARGUMENT"}},
+  {"name": "size-largest-int64", "input": {"kind": "size", "size": "9223372036854775807"}, "expected": {"error": "INVALID_ARGUMENT"}},
+  {
+   "name": "range-end-at-the-bound",
+   "input": {"kind": "range", "size": "10", "range": {"start": 2, "end": 1125899906842624}},
+   "expected": {"start": "2", "end": "9"}
+  },
+  {
+   "name": "range-end-over-the-bound",
+   "input": {"kind": "range", "size": "10", "range": {"start": 2, "end": 1125899906842625}},
+   "expected": {"error": "INVALID_ARGUMENT"}
+  },
+  {
+   "name": "range-start-at-the-bound",
+   "input": {"kind": "range", "size": "10", "range": {"start": 1125899906842624}},
+   "expected": {"error": "INVALID_RANGE"}
+  },
+  {
+   "name": "range-start-over-the-bound",
+   "input": {"kind": "range", "size": "10", "range": {"start": 1125899906842625}},
+   "expected": {"error": "INVALID_ARGUMENT"}
+  },
+  {
+   "name": "range-suffix-at-the-bound",
+   "input": {"kind": "range", "size": "10", "range": {"suffix": 1125899906842624}},
+   "expected": {"start": "0", "end": "9"}
+  },
+  {
+   "name": "range-suffix-over-the-bound",
+   "input": {"kind": "range", "size": "10", "range": {"suffix": 1125899906842625}},
+   "expected": {"error": "INVALID_ARGUMENT"}
+  },
+  {
+   "name": "config-limits.max-largest",
+   "input": {"kind": "config", "field": "limits.max", "value": "4611686018427387904"},
+   "expected": {"valid": true}
+  },
+  {
+   "name": "config-limits.max-one-over",
+   "input": {"kind": "config", "field": "limits.max", "value": "4611686018427387905"},
+   "expected": {"error": "INVALID_CONFIG"}
+  },
+  {
+   "name": "config-limits.max-largest-int64",
+   "input": {"kind": "config", "field": "limits.max", "value": "9223372036854775807"},
+   "expected": {"error": "INVALID_CONFIG"}
+  },
+  {
+   "name": "config-externalUsage-largest",
+   "input": {"kind": "config", "field": "externalUsage", "value": "4611686018427387904"},
+   "expected": {"valid": true}
+  },
+  {
+   "name": "config-externalUsage-one-over",
+   "input": {"kind": "config", "field": "externalUsage", "value": "4611686018427387905"},
+   "expected": {"error": "INVALID_CONFIG"}
+  },
+  {
+   "name": "config-externalUsage-largest-int64",
+   "input": {"kind": "config", "field": "externalUsage", "value": "9223372036854775807"},
+   "expected": {"error": "INVALID_CONFIG"}
+  },
+  {
+   "name": "config-maxObjectBytes-largest",
+   "input": {"kind": "config", "field": "maxObjectBytes", "value": "4611686018427387904"},
+   "expected": {"valid": true}
+  },
+  {
+   "name": "config-maxObjectBytes-one-over",
+   "input": {"kind": "config", "field": "maxObjectBytes", "value": "4611686018427387905"},
+   "expected": {"error": "INVALID_CONFIG"}
+  },
+  {
+   "name": "config-maxObjectBytes-largest-int64",
+   "input": {"kind": "config", "field": "maxObjectBytes", "value": "9223372036854775807"},
+   "expected": {"error": "INVALID_CONFIG"}
+  },
+  {
+   "name": "config-maxPutBytes-largest",
+   "input": {"kind": "config", "field": "maxPutBytes", "value": "4611686018427387904"},
+   "expected": {"valid": true}
+  },
+  {
+   "name": "config-maxPutBytes-one-over",
+   "input": {"kind": "config", "field": "maxPutBytes", "value": "4611686018427387905"},
+   "expected": {"error": "INVALID_CONFIG"}
+  },
+  {
+   "name": "config-maxPutBytes-largest-int64",
+   "input": {"kind": "config", "field": "maxPutBytes", "value": "9223372036854775807"},
+   "expected": {"error": "INVALID_CONFIG"}
+  },
+  {
+   "name": "config-chunk-65535",
+   "input": {"kind": "config", "field": "transforms.chunk", "value": "65535"},
+   "expected": {"error": "INVALID_CONFIG"}
+  },
+  {"name": "config-chunk-65536", "input": {"kind": "config", "field": "transforms.chunk", "value": "65536"}, "expected": {"valid": true}},
+  {
+   "name": "config-chunk-16777216",
+   "input": {"kind": "config", "field": "transforms.chunk", "value": "16777216"},
+   "expected": {"valid": true}
+  },
+  {
+   "name": "config-chunk-16777217",
+   "input": {"kind": "config", "field": "transforms.chunk", "value": "16777217"},
+   "expected": {"error": "INVALID_CONFIG"}
+  },
+  {
+   "name": "one-ticket-without-a-limit",
+   "input": {"kind": "counter", "metric": "bytes", "rows": [{"committed": "0", "reserved": "0"}], "charge": "2251799813685248"},
+   "expected": {"fits": true}
+  },
+  {
+   "name": "ticket-2048-without-a-limit",
+   "input": {"kind": "counter", "metric": "bytes", "rows": [{"committed": "0", "reserved": "4609434218613702656"}], "charge": "2251799813685248"},
+   "expected": {"fits": true}
+  },
+  {
+   "name": "ticket-2049-without-a-limit",
+   "input": {"kind": "counter", "metric": "bytes", "rows": [{"committed": "0", "reserved": "4611686018427387904"}], "charge": "2251799813685248"},
+   "expected": {"fits": false, "reason": "INSUFFICIENT_STORAGE"}
+  },
+  {
+   "name": "ticket-4096-would-be-2-to-the-63",
+   "input": {"kind": "counter", "metric": "bytes", "rows": [{"committed": "0", "reserved": "9221120237041090560"}], "charge": "2251799813685248"},
+   "expected": {"fits": false, "reason": "INSUFFICIENT_STORAGE"}
+  },
+  {
+   "name": "one-byte-over-without-a-limit",
+   "input": {"kind": "counter", "metric": "bytes", "rows": [{"committed": "1", "reserved": "4609434218613702656"}], "charge": "2251799813685248"},
+   "expected": {"fits": false, "reason": "INSUFFICIENT_STORAGE"}
+  },
+  {
+   "name": "both-columns-count",
+   "input": {"kind": "counter", "metric": "bytes", "rows": [{"committed": "2305843009213693952", "reserved": "2305843009213693952"}], "charge": "1"},
+   "expected": {"fits": false, "reason": "INSUFFICIENT_STORAGE"}
+  },
+  {
+   "name": "full-but-nothing-to-add",
+   "input": {"kind": "counter", "metric": "bytes", "rows": [{"committed": "4611686018427387904", "reserved": "0"}], "charge": "0"},
+   "expected": {"fits": true}
+  },
+  {
+   "name": "five-tickets-in-one-group",
+   "input": {"kind": "counter", "metric": "bytes", "rows": [{"committed": "0", "reserved": "4600427019358961664"}], "charge": "11258999068426240"},
+   "expected": {"fits": true}
+  },
+  {
+   "name": "five-tickets-in-one-group-one-too-many",
+   "input": {"kind": "counter", "metric": "bytes", "rows": [{"committed": "0", "reserved": "4602678819172646912"}], "charge": "11258999068426240"},
+   "expected": {"fits": false, "reason": "INSUFFICIENT_STORAGE"}
+  },
+  {
+   "name": "external-usage-needs-a-limit",
+   "input": {
+    "kind": "counter",
+    "metric": "bytes",
+    "rows": [{"committed": "5", "reserved": "0"}],
+    "charge": "2251799813685248",
+    "externalUsage": "4611686018427387904"
+   },
+   "expected": {"fits": true}
+  },
+  {
+   "name": "largest-limit-exactly-full",
+   "input": {
+    "kind": "counter",
+    "metric": "bytes",
+    "rows": [{"committed": "0", "reserved": "4609434218613702656"}],
+    "charge": "2251799813685248",
+    "max": "4611686018427387904"
+   },
+   "expected": {"fits": true, "available": "2251799813685248"}
+  },
+  {
+   "name": "largest-limit-one-byte-over",
+   "input": {
+    "kind": "counter",
+    "metric": "bytes",
+    "rows": [{"committed": "1", "reserved": "4609434218613702656"}],
+    "charge": "2251799813685248",
+    "max": "4611686018427387904"
+   },
+   "expected": {"fits": false, "available": "2251799813685247", "reason": "INSUFFICIENT_STORAGE"}
+  },
+  {
+   "name": "used-and-external-are-2-to-the-63",
+   "input": {
+    "kind": "counter",
+    "metric": "bytes",
+    "rows": [{"committed": "4611686018427387904", "reserved": "0"}],
+    "charge": "1",
+    "max": "4611686018427387904",
+    "externalUsage": "4611686018427387904"
+   },
+   "expected": {"fits": false, "available": "0", "reason": "INSUFFICIENT_STORAGE"}
+  },
+  {
+   "name": "used-external-and-charge-pass-2-to-the-63",
+   "input": {
+    "kind": "counter",
+    "metric": "bytes",
+    "rows": [{"committed": "4611686018427387903", "reserved": "0"}],
+    "charge": "2251799813685248",
+    "max": "4611686018427387904",
+    "externalUsage": "4611686018427387904"
+   },
+   "expected": {"fits": false, "available": "0", "reason": "INSUFFICIENT_STORAGE"}
+  },
+  {
+   "name": "external-is-the-whole-limit",
+   "input": {
+    "kind": "counter",
+    "metric": "bytes",
+    "rows": [{"committed": "0", "reserved": "0"}],
+    "charge": "0",
+    "max": "4611686018427387904",
+    "externalUsage": "4611686018427387904"
+   },
+   "expected": {"fits": true, "available": "0"}
+  },
+  {
+   "name": "rolling-window-passes-2-to-the-63",
+   "input": {
+    "kind": "counter",
+    "metric": "class_a",
+    "rows": [
+     {"committed": "4611686018427387904", "reserved": "0"},
+     {"committed": "4611686018427387904", "reserved": "0"},
+     {"committed": "4611686018427387904", "reserved": "0"}
+    ],
+    "charge": "2",
+    "max": "4611686018427387904"
+   },
+   "expected": {"fits": false, "available": "0", "reason": "BUDGET_EXHAUSTED"}
+  },
+  {
+   "name": "rolling-window-with-room",
+   "input": {
+    "kind": "counter",
+    "metric": "class_a",
+    "rows": [
+     {"committed": "1152921504606846976", "reserved": "0"},
+     {"committed": "1152921504606846976", "reserved": "0"},
+     {"committed": "1152921504606846976", "reserved": "0"}
+    ],
+    "charge": "2",
+    "max": "4611686018427387904"
+   },
+   "expected": {"fits": true, "available": "1152921504606846976"}
+  }
+ ]
+}

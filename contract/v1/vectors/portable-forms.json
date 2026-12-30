@@ -1,0 +1,129 @@
+{
+ "contractVersion": 1,
+ "name": "portable-forms",
+ "description": "Sections 2, 11, 13 and 15. What a client gets as JSON. The README describes the use. The URL is not a real one.",
+ "cases": [
+  {
+   "name": "event",
+   "input": {
+    "kind": "event",
+    "value": {
+     "v": 1,
+     "id": "00112233445566778899aabbccddeeff",
+     "type": "object.created",
+     "at": 1798372800000,
+     "namespace": "app",
+     "operationId": "ffeeddccbbaa99887766554433221100",
+     "keyHash": "78891d0069cde55e",
+     "generation": "00112233445566778899aabbccddeeff",
+     "revision": "1",
+     "providerId": "r2",
+     "durationMs": 120,
+     "bytes": "1125899906842624",
+     "outcome": "ok"
+    }
+   },
+   "expected": {
+    "text": "{\"at\":1798372800000,\"bytes\":\"1125899906842624\",\"durationMs\":120,\"generation\":\"00112233445566778899aabbccddeeff\",\"id\":\"00112233445566778899aabbccddeeff\",\"keyHash\":\"78891d0069cde55e\",\"namespace\":\"app\",\"operationId\":\"ffeeddccbbaa99887766554433221100\",\"outcome\":\"ok\",\"providerId\":\"r2\",\"revision\":\"1\",\"type\":\"object.created\",\"v\":1}"
+   }
+  },
+  {
+   "name": "event-of-a-quota",
+   "input": {
+    "kind": "event",
+    "value": {
+     "v": 1,
+     "id": "ffeeddccbbaa99887766554433221100",
+     "type": "quota.exhausted",
+     "at": 1798372800000,
+     "namespace": "app",
+     "providerId": "r2",
+     "outcome": "bytes",
+     "code": "PROVIDER_QUOTA"
+    }
+   },
+   "expected": {
+    "text": "{\"at\":1798372800000,\"code\":\"PROVIDER_QUOTA\",\"id\":\"ffeeddccbbaa99887766554433221100\",\"namespace\":\"app\",\"outcome\":\"bytes\",\"providerId\":\"r2\",\"type\":\"quota.exhausted\",\"v\":1}"
+   }
+  },
+  {
+   "name": "ticket",
+   "input": {
+    "kind": "ticket",
+    "value": {
+     "uploadId": "ffeeddccbbaa99887766554433221100",
+     "method": "PUT",
+     "url": "https://s3.example.com/media/bw1/s/ffeeddccbbaa99887766554433221100?X-Amz-Expires=300&X-Amz-Signature=00",
+     "headers": {"content-type": "text/plain", "x-amz-copy-source-if-match": "\"bw-never\""},
+     "signedConstraints": {"contentLength": "5"},
+     "expiresAt": 1798373100000,
+     "maxBytes": "5"
+    }
+   },
+   "expected": {
+    "text": "{\"expiresAt\":1798373100000,\"headers\":{\"content-type\":\"text/plain\",\"x-amz-copy-source-if-match\":\"\\\"bw-never\\\"\"},\"maxBytes\":\"5\",\"method\":\"PUT\",\"signedConstraints\":{\"contentLength\":\"5\"},\"uploadId\":\"ffeeddccbbaa99887766554433221100\",\"url\":\"https://s3.example.com/media/bw1/s/ffeeddccbbaa99887766554433221100?X-Amz-Expires=300&X-Amz-Signature=00\"}"
+   }
+  },
+  {
+   "name": "usage",
+   "input": {
+    "kind": "usage",
+    "value": {
+     "groups": [
+      {
+       "billingGroup": "r2",
+       "metric": "bytes",
+       "window": "none",
+       "committed": "7000",
+       "reserved": "1000",
+       "external": "0",
+       "max": "10000",
+       "available": "2000"
+      },
+      {"billingGroup": "r2", "metric": "objects", "window": "none", "committed": "3", "reserved": "1", "external": "0"}
+     ],
+     "logicalBytes": "7000",
+     "liveObjects": "3",
+     "pendingCleanupBytes": "0",
+     "policyRevision": "p000000000001",
+     "confidence": "estimated",
+     "scope": "catalog",
+     "measuredAt": 1798372800000
+    }
+   },
+   "expected": {
+    "text": "{\"confidence\":\"estimated\",\"groups\":[{\"available\":\"2000\",\"billingGroup\":\"r2\",\"committed\":\"7000\",\"external\":\"0\",\"max\":\"10000\",\"metric\":\"bytes\",\"reserved\":\"1000\",\"window\":\"none\"},{\"billingGroup\":\"r2\",\"committed\":\"3\",\"external\":\"0\",\"metric\":\"objects\",\"reserved\":\"1\",\"window\":\"none\"}],\"liveObjects\":\"3\",\"logicalBytes\":\"7000\",\"measuredAt\":1798372800000,\"pendingCleanupBytes\":\"0\",\"policyRevision\":\"p000000000001\",\"scope\":\"catalog\"}"
+   }
+  },
+  {
+   "name": "usage-above-2-to-the-53",
+   "input": {
+    "kind": "usage",
+    "value": {
+     "groups": [
+      {
+       "billingGroup": "r2",
+       "metric": "bytes",
+       "window": "none",
+       "committed": "9007199254740993",
+       "reserved": "1000",
+       "external": "0",
+       "max": "4611686018427387904",
+       "available": "4602678819172645911"
+      }
+     ],
+     "logicalBytes": "7000",
+     "liveObjects": "3",
+     "pendingCleanupBytes": "0",
+     "policyRevision": "p000000000001",
+     "confidence": "estimated",
+     "scope": "catalog",
+     "measuredAt": 1798372800000
+    }
+   },
+   "expected": {
+    "text": "{\"confidence\":\"estimated\",\"groups\":[{\"available\":\"4602678819172645911\",\"billingGroup\":\"r2\",\"committed\":\"9007199254740993\",\"external\":\"0\",\"max\":\"4611686018427387904\",\"metric\":\"bytes\",\"reserved\":\"1000\",\"window\":\"none\"}],\"liveObjects\":\"3\",\"logicalBytes\":\"7000\",\"measuredAt\":1798372800000,\"pendingCleanupBytes\":\"0\",\"policyRevision\":\"p000000000001\",\"scope\":\"catalog\"}"
+   }
+  }
+ ]
+}

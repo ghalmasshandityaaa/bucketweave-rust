@@ -1,0 +1,390 @@
+{
+ "contractVersion": 1,
+ "name": "transitions",
+ "description": "Section 6. Kind `state`: is the change allowed at all. Kind `lease`: may this caller make it, and the fence afterwards. Kind `take`: taking a lease with an earlier `read` of the row when the row is `current`.",
+ "cases": [
+  {"name": "reserved-to-reserved", "input": {"kind": "state", "from": "reserved", "to": "reserved"}, "expected": {"allowed": false}},
+  {"name": "reserved-to-transmitting", "input": {"kind": "state", "from": "reserved", "to": "transmitting"}, "expected": {"allowed": true}},
+  {"name": "reserved-to-issued", "input": {"kind": "state", "from": "reserved", "to": "issued"}, "expected": {"allowed": true}},
+  {"name": "reserved-to-verifying", "input": {"kind": "state", "from": "reserved", "to": "verifying"}, "expected": {"allowed": false}},
+  {"name": "reserved-to-uncertain", "input": {"kind": "state", "from": "reserved", "to": "uncertain"}, "expected": {"allowed": false}},
+  {"name": "reserved-to-retryable", "input": {"kind": "state", "from": "reserved", "to": "retryable"}, "expected": {"allowed": true}},
+  {"name": "reserved-to-committed", "input": {"kind": "state", "from": "reserved", "to": "committed"}, "expected": {"allowed": false}},
+  {"name": "reserved-to-superseded", "input": {"kind": "state", "from": "reserved", "to": "superseded"}, "expected": {"allowed": false}},
+  {"name": "reserved-to-rejected", "input": {"kind": "state", "from": "reserved", "to": "rejected"}, "expected": {"allowed": false}},
+  {"name": "reserved-to-expired", "input": {"kind": "state", "from": "reserved", "to": "expired"}, "expected": {"allowed": false}},
+  {"name": "reserved-to-aborted", "input": {"kind": "state", "from": "reserved", "to": "aborted"}, "expected": {"allowed": true}},
+  {"name": "reserved-to-pending", "input": {"kind": "state", "from": "reserved", "to": "pending"}, "expected": {"allowed": false}},
+  {"name": "reserved-to-done", "input": {"kind": "state", "from": "reserved", "to": "done"}, "expected": {"allowed": false}},
+  {"name": "transmitting-to-reserved", "input": {"kind": "state", "from": "transmitting", "to": "reserved"}, "expected": {"allowed": false}},
+  {
+   "name": "transmitting-to-transmitting",
+   "input": {"kind": "state", "from": "transmitting", "to": "transmitting"},
+   "expected": {"allowed": false}
+  },
+  {"name": "transmitting-to-issued", "input": {"kind": "state", "from": "transmitting", "to": "issued"}, "expected": {"allowed": false}},
+  {
+   "name": "transmitting-to-verifying",
+   "input": {"kind": "state", "from": "transmitting", "to": "verifying"},
+   "expected": {"allowed": true}
+  },
+  {
+   "name": "transmitting-to-uncertain",
+   "input": {"kind": "state", "from": "transmitting", "to": "uncertain"},
+   "expected": {"allowed": true}
+  },
+  {
+   "name": "transmitting-to-retryable",
+   "input": {"kind": "state", "from": "transmitting", "to": "retryable"},
+   "expected": {"allowed": true}
+  },
+  {
+   "name": "transmitting-to-committed",
+   "input": {"kind": "state", "from": "transmitting", "to": "committed"},
+   "expected": {"allowed": false}
+  },
+  {
+   "name": "transmitting-to-superseded",
+   "input": {"kind": "state", "from": "transmitting", "to": "superseded"},
+   "expected": {"allowed": false}
+  },
+  {"name": "transmitting-to-rejected", "input": {"kind": "state", "from": "transmitting", "to": "rejected"}, "expected": {"allowed": false}},
+  {"name": "transmitting-to-expired", "input": {"kind": "state", "from": "transmitting", "to": "expired"}, "expected": {"allowed": false}},
+  {"name": "transmitting-to-aborted", "input": {"kind": "state", "from": "transmitting", "to": "aborted"}, "expected": {"allowed": true}},
+  {"name": "transmitting-to-pending", "input": {"kind": "state", "from": "transmitting", "to": "pending"}, "expected": {"allowed": false}},
+  {"name": "transmitting-to-done", "input": {"kind": "state", "from": "transmitting", "to": "done"}, "expected": {"allowed": false}},
+  {"name": "issued-to-reserved", "input": {"kind": "state", "from": "issued", "to": "reserved"}, "expected": {"allowed": false}},
+  {"name": "issued-to-transmitting", "input": {"kind": "state", "from": "issued", "to": "transmitting"}, "expected": {"allowed": false}},
+  {"name": "issued-to-issued", "input": {"kind": "state", "from": "issued", "to": "issued"}, "expected": {"allowed": false}},
+  {"name": "issued-to-verifying", "input": {"kind": "state", "from": "issued", "to": "verifying"}, "expected": {"allowed": true}},
+  {"name": "issued-to-uncertain", "input": {"kind": "state", "from": "issued", "to": "uncertain"}, "expected": {"allowed": false}},
+  {"name": "issued-to-retryable", "input": {"kind": "state", "from": "issued", "to": "retryable"}, "expected": {"allowed": false}},
+  {"name": "issued-to-committed", "input": {"kind": "state", "from": "issued", "to": "committed"}, "expected": {"allowed": false}},
+  {"name": "issued-to-superseded", "input": {"kind": "state", "from": "issued", "to": "superseded"}, "expected": {"allowed": false}},
+  {"name": "issued-to-rejected", "input": {"kind": "state", "from": "issued", "to": "rejected"}, "expected": {"allowed": true}},
+  {"name": "issued-to-expired", "input": {"kind": "state", "from": "issued", "to": "expired"}, "expected": {"allowed": true}},
+  {"name": "issued-to-aborted", "input": {"kind": "state", "from": "issued", "to": "aborted"}, "expected": {"allowed": true}},
+  {"name": "issued-to-pending", "input": {"kind": "state", "from": "issued", "to": "pending"}, "expected": {"allowed": false}},
+  {"name": "issued-to-done", "input": {"kind": "state", "from": "issued", "to": "done"}, "expected": {"allowed": false}},
+  {"name": "verifying-to-reserved", "input": {"kind": "state", "from": "verifying", "to": "reserved"}, "expected": {"allowed": false}},
+  {
+   "name": "verifying-to-transmitting",
+   "input": {"kind": "state", "from": "verifying", "to": "transmitting"},
+   "expected": {"allowed": false}
+  },
+  {"name": "verifying-to-issued", "input": {"kind": "state", "from": "verifying", "to": "issued"}, "expected": {"allowed": true}},
+  {"name": "verifying-to-verifying", "input": {"kind": "state", "from": "verifying", "to": "verifying"}, "expected": {"allowed": false}},
+  {"name": "verifying-to-uncertain", "input": {"kind": "state", "from": "verifying", "to": "uncertain"}, "expected": {"allowed": true}},
+  {"name": "verifying-to-retryable", "input": {"kind": "state", "from": "verifying", "to": "retryable"}, "expected": {"allowed": false}},
+  {"name": "verifying-to-committed", "input": {"kind": "state", "from": "verifying", "to": "committed"}, "expected": {"allowed": true}},
+  {"name": "verifying-to-superseded", "input": {"kind": "state", "from": "verifying", "to": "superseded"}, "expected": {"allowed": true}},
+  {"name": "verifying-to-rejected", "input": {"kind": "state", "from": "verifying", "to": "rejected"}, "expected": {"allowed": true}},
+  {"name": "verifying-to-expired", "input": {"kind": "state", "from": "verifying", "to": "expired"}, "expected": {"allowed": false}},
+  {"name": "verifying-to-aborted", "input": {"kind": "state", "from": "verifying", "to": "aborted"}, "expected": {"allowed": true}},
+  {"name": "verifying-to-pending", "input": {"kind": "state", "from": "verifying", "to": "pending"}, "expected": {"allowed": false}},
+  {"name": "verifying-to-done", "input": {"kind": "state", "from": "verifying", "to": "done"}, "expected": {"allowed": false}},
+  {"name": "uncertain-to-reserved", "input": {"kind": "state", "from": "uncertain", "to": "reserved"}, "expected": {"allowed": false}},
+  {
+   "name": "uncertain-to-transmitting",
+   "input": {"kind": "state", "from": "uncertain", "to": "transmitting"},
+   "expected": {"allowed": false}
+  },
+  {"name": "uncertain-to-issued", "input": {"kind": "state", "from": "uncertain", "to": "issued"}, "expected": {"allowed": false}},
+  {"name": "uncertain-to-verifying", "input": {"kind": "state", "from": "uncertain", "to": "verifying"}, "expected": {"allowed": true}},
+  {"name": "uncertain-to-uncertain", "input": {"kind": "state", "from": "uncertain", "to": "uncertain"}, "expected": {"allowed": false}},
+  {"name": "uncertain-to-retryable", "input": {"kind": "state", "from": "uncertain", "to": "retryable"}, "expected": {"allowed": true}},
+  {"name": "uncertain-to-committed", "input": {"kind": "state", "from": "uncertain", "to": "committed"}, "expected": {"allowed": false}},
+  {"name": "uncertain-to-superseded", "input": {"kind": "state", "from": "uncertain", "to": "superseded"}, "expected": {"allowed": false}},
+  {"name": "uncertain-to-rejected", "input": {"kind": "state", "from": "uncertain", "to": "rejected"}, "expected": {"allowed": false}},
+  {"name": "uncertain-to-expired", "input": {"kind": "state", "from": "uncertain", "to": "expired"}, "expected": {"allowed": false}},
+  {"name": "uncertain-to-aborted", "input": {"kind": "state", "from": "uncertain", "to": "aborted"}, "expected": {"allowed": true}},
+  {"name": "uncertain-to-pending", "input": {"kind": "state", "from": "uncertain", "to": "pending"}, "expected": {"allowed": false}},
+  {"name": "uncertain-to-done", "input": {"kind": "state", "from": "uncertain", "to": "done"}, "expected": {"allowed": false}},
+  {"name": "retryable-to-reserved", "input": {"kind": "state", "from": "retryable", "to": "reserved"}, "expected": {"allowed": true}},
+  {
+   "name": "retryable-to-transmitting",
+   "input": {"kind": "state", "from": "retryable", "to": "transmitting"},
+   "expected": {"allowed": false}
+  },
+  {"name": "retryable-to-issued", "input": {"kind": "state", "from": "retryable", "to": "issued"}, "expected": {"allowed": false}},
+  {"name": "retryable-to-verifying", "input": {"kind": "state", "from": "retryable", "to": "verifying"}, "expected": {"allowed": false}},
+  {"name": "retryable-to-uncertain", "input": {"kind": "state", "from": "retryable", "to": "uncertain"}, "expected": {"allowed": false}},
+  {"name": "retryable-to-retryable", "input": {"kind": "state", "from": "retryable", "to": "retryable"}, "expected": {"allowed": false}},
+  {"name": "retryable-to-committed", "input": {"kind": "state", "from": "retryable", "to": "committed"}, "expected": {"allowed": false}},
+  {"name": "retryable-to-superseded", "input": {"kind": "state", "from": "retryable", "to": "superseded"}, "expected": {"allowed": false}},
+  {"name": "retryable-to-rejected", "input": {"kind": "state", "from": "retryable", "to": "rejected"}, "expected": {"allowed": false}},
+  {"name": "retryable-to-expired", "input": {"kind": "state", "from": "retryable", "to": "expired"}, "expected": {"allowed": false}},
+  {"name": "retryable-to-aborted", "input": {"kind": "state", "from": "retryable", "to": "aborted"}, "expected": {"allowed": true}},
+  {"name": "retryable-to-pending", "input": {"kind": "state", "from": "retryable", "to": "pending"}, "expected": {"allowed": false}},
+  {"name": "retryable-to-done", "input": {"kind": "state", "from": "retryable", "to": "done"}, "expected": {"allowed": false}},
+  {"name": "committed-to-reserved", "input": {"kind": "state", "from": "committed", "to": "reserved"}, "expected": {"allowed": false}},
+  {
+   "name": "committed-to-transmitting",
+   "input": {"kind": "state", "from": "committed", "to": "transmitting"},
+   "expected": {"allowed": false}
+  },
+  {"name": "committed-to-issued", "input": {"kind": "state", "from": "committed", "to": "issued"}, "expected": {"allowed": false}},
+  {"name": "committed-to-verifying", "input": {"kind": "state", "from": "committed", "to": "verifying"}, "expected": {"allowed": false}},
+  {"name": "committed-to-uncertain", "input": {"kind": "state", "from": "committed", "to": "uncertain"}, "expected": {"allowed": false}},
+  {"name": "committed-to-retryable", "input": {"kind": "state", "from": "committed", "to": "retryable"}, "expected": {"allowed": false}},
+  {"name": "committed-to-committed", "input": {"kind": "state", "from": "committed", "to": "committed"}, "expected": {"allowed": false}},
+  {"name": "committed-to-superseded", "input": {"kind": "state", "from": "committed", "to": "superseded"}, "expected": {"allowed": false}},
+  {"name": "committed-to-rejected", "input": {"kind": "state", "from": "committed", "to": "rejected"}, "expected": {"allowed": false}},
+  {"name": "committed-to-expired", "input": {"kind": "state", "from": "committed", "to": "expired"}, "expected": {"allowed": false}},
+  {"name": "committed-to-aborted", "input": {"kind": "state", "from": "committed", "to": "aborted"}, "expected": {"allowed": false}},
+  {"name": "committed-to-pending", "input": {"kind": "state", "from": "committed", "to": "pending"}, "expected": {"allowed": false}},
+  {"name": "committed-to-done", "input": {"kind": "state", "from": "committed", "to": "done"}, "expected": {"allowed": false}},
+  {"name": "superseded-to-reserved", "input": {"kind": "state", "from": "superseded", "to": "reserved"}, "expected": {"allowed": false}},
+  {
+   "name": "superseded-to-transmitting",
+   "input": {"kind": "state", "from": "superseded", "to": "transmitting"},
+   "expected": {"allowed": false}
+  },
+  {"name": "superseded-to-issued", "input": {"kind": "state", "from": "superseded", "to": "issued"}, "expected": {"allowed": false}},
+  {"name": "superseded-to-verifying", "input": {"kind": "state", "from": "superseded", "to": "verifying"}, "expected": {"allowed": false}},
+  {"name": "superseded-to-uncertain", "input": {"kind": "state", "from": "superseded", "to": "uncertain"}, "expected": {"allowed": false}},
+  {"name": "superseded-to-retryable", "input": {"kind": "state", "from": "superseded", "to": "retryable"}, "expected": {"allowed": false}},
+  {"name": "superseded-to-committed", "input": {"kind": "state", "from": "superseded", "to": "committed"}, "expected": {"allowed": false}},
+  {"name": "superseded-to-superseded", "input": {"kind": "state", "from": "superseded", "to": "superseded"}, "expected": {"allowed": false}},
+  {"name": "superseded-to-rejected", "input": {"kind": "state", "from": "superseded", "to": "rejected"}, "expected": {"allowed": false}},
+  {"name": "superseded-to-expired", "input": {"kind": "state", "from": "superseded", "to": "expired"}, "expected": {"allowed": false}},
+  {"name": "superseded-to-aborted", "input": {"kind": "state", "from": "superseded", "to": "aborted"}, "expected": {"allowed": false}},
+  {"name": "superseded-to-pending", "input": {"kind": "state", "from": "superseded", "to": "pending"}, "expected": {"allowed": false}},
+  {"name": "superseded-to-done", "input": {"kind": "state", "from": "superseded", "to": "done"}, "expected": {"allowed": false}},
+  {"name": "rejected-to-reserved", "input": {"kind": "state", "from": "rejected", "to": "reserved"}, "expected": {"allowed": false}},
+  {"name": "rejected-to-transmitting", "input": {"kind": "state", "from": "rejected", "to": "transmitting"}, "expected": {"allowed": false}},
+  {"name": "rejected-to-issued", "input": {"kind": "state", "from": "rejected", "to": "issued"}, "expected": {"allowed": false}},
+  {"name": "rejected-to-verifying", "input": {"kind": "state", "from": "rejected", "to": "verifying"}, "expected": {"allowed": false}},
+  {"name": "rejected-to-uncertain", "input": {"kind": "state", "from": "rejected", "to": "uncertain"}, "expected": {"allowed": false}},
+  {"name": "rejected-to-retryable", "input": {"kind": "state", "from": "rejected", "to": "retryable"}, "expected": {"allowed": false}},
+  {"name": "rejected-to-committed", "input": {"kind": "state", "from": "rejected", "to": "committed"}, "expected": {"allowed": false}},
+  {"name": "rejected-to-superseded", "input": {"kind": "state", "from": "rejected", "to": "superseded"}, "expected": {"allowed": false}},
+  {"name": "rejected-to-rejected", "input": {"kind": "state", "from": "rejected", "to": "rejected"}, "expected": {"allowed": false}},
+  {"name": "rejected-to-expired", "input": {"kind": "state", "from": "rejected", "to": "expired"}, "expected": {"allowed": false}},
+  {"name": "rejected-to-aborted", "input": {"kind": "state", "from": "rejected", "to": "aborted"}, "expected": {"allowed": false}},
+  {"name": "rejected-to-pending", "input": {"kind": "state", "from": "rejected", "to": "pending"}, "expected": {"allowed": false}},
+  {"name": "rejected-to-done", "input": {"kind": "state", "from": "rejected", "to": "done"}, "expected": {"allowed": false}},
+  {"name": "expired-to-reserved", "input": {"kind": "state", "from": "expired", "to": "reserved"}, "expected": {"allowed": false}},
+  {"name": "expired-to-transmitting", "input": {"kind": "state", "from": "expired", "to": "transmitting"}, "expected": {"allowed": false}},
+  {"name": "expired-to-issued", "input": {"kind": "state", "from": "expired", "to": "issued"}, "expected": {"allowed": false}},
+  {"name": "expired-to-verifying", "input": {"kind": "state", "from": "expired", "to": "verifying"}, "expected": {"allowed": false}},
+  {"name": "expired-to-uncertain", "input": {"kind": "state", "from": "expired", "to": "uncertain"}, "expected": {"allowed": false}},
+  {"name": "expired-to-retryable", "input": {"kind": "state", "from": "expired", "to": "retryable"}, "expected": {"allowed": false}},
+  {"name": "expired-to-committed", "input": {"kind": "state", "from": "expired", "to": "committed"}, "expected": {"allowed": false}},
+  {"name": "expired-to-superseded", "input": {"kind": "state", "from": "expired", "to": "superseded"}, "expected": {"allowed": false}},
+  {"name": "expired-to-rejected", "input": {"kind": "state", "from": "expired", "to": "rejected"}, "expected": {"allowed": false}},
+  {"name": "expired-to-expired", "input": {"kind": "state", "from": "expired", "to": "expired"}, "expected": {"allowed": false}},
+  {"name": "expired-to-aborted", "input": {"kind": "state", "from": "expired", "to": "aborted"}, "expected": {"allowed": false}},
+  {"name": "expired-to-pending", "input": {"kind": "state", "from": "expired", "to": "pending"}, "expected": {"allowed": false}},
+  {"name": "expired-to-done", "input": {"kind": "state", "from": "expired", "to": "done"}, "expected": {"allowed": false}},
+  {"name": "aborted-to-reserved", "input": {"kind": "state", "from": "aborted", "to": "reserved"}, "expected": {"allowed": false}},
+  {"name": "aborted-to-transmitting", "input": {"kind": "state", "from": "aborted", "to": "transmitting"}, "expected": {"allowed": false}},
+  {"name": "aborted-to-issued", "input": {"kind": "state", "from": "aborted", "to": "issued"}, "expected": {"allowed": false}},
+  {"name": "aborted-to-verifying", "input": {"kind": "state", "from": "aborted", "to": "verifying"}, "expected": {"allowed": false}},
+  {"name": "aborted-to-uncertain", "input": {"kind": "state", "from": "aborted", "to": "uncertain"}, "expected": {"allowed": false}},
+  {"name": "aborted-to-retryable", "input": {"kind": "state", "from": "aborted", "to": "retryable"}, "expected": {"allowed": false}},
+  {"name": "aborted-to-committed", "input": {"kind": "state", "from": "aborted", "to": "committed"}, "expected": {"allowed": false}},
+  {"name": "aborted-to-superseded", "input": {"kind": "state", "from": "aborted", "to": "superseded"}, "expected": {"allowed": false}},
+  {"name": "aborted-to-rejected", "input": {"kind": "state", "from": "aborted", "to": "rejected"}, "expected": {"allowed": false}},
+  {"name": "aborted-to-expired", "input": {"kind": "state", "from": "aborted", "to": "expired"}, "expected": {"allowed": false}},
+  {"name": "aborted-to-aborted", "input": {"kind": "state", "from": "aborted", "to": "aborted"}, "expected": {"allowed": false}},
+  {"name": "aborted-to-pending", "input": {"kind": "state", "from": "aborted", "to": "pending"}, "expected": {"allowed": false}},
+  {"name": "aborted-to-done", "input": {"kind": "state", "from": "aborted", "to": "done"}, "expected": {"allowed": false}},
+  {"name": "pending-to-reserved", "input": {"kind": "state", "from": "pending", "to": "reserved"}, "expected": {"allowed": false}},
+  {"name": "pending-to-transmitting", "input": {"kind": "state", "from": "pending", "to": "transmitting"}, "expected": {"allowed": false}},
+  {"name": "pending-to-issued", "input": {"kind": "state", "from": "pending", "to": "issued"}, "expected": {"allowed": false}},
+  {"name": "pending-to-verifying", "input": {"kind": "state", "from": "pending", "to": "verifying"}, "expected": {"allowed": false}},
+  {"name": "pending-to-uncertain", "input": {"kind": "state", "from": "pending", "to": "uncertain"}, "expected": {"allowed": false}},
+  {"name": "pending-to-retryable", "input": {"kind": "state", "from": "pending", "to": "retryable"}, "expected": {"allowed": false}},
+  {"name": "pending-to-committed", "input": {"kind": "state", "from": "pending", "to": "committed"}, "expected": {"allowed": false}},
+  {"name": "pending-to-superseded", "input": {"kind": "state", "from": "pending", "to": "superseded"}, "expected": {"allowed": false}},
+  {"name": "pending-to-rejected", "input": {"kind": "state", "from": "pending", "to": "rejected"}, "expected": {"allowed": false}},
+  {"name": "pending-to-expired", "input": {"kind": "state", "from": "pending", "to": "expired"}, "expected": {"allowed": false}},
+  {"name": "pending-to-aborted", "input": {"kind": "state", "from": "pending", "to": "aborted"}, "expected": {"allowed": false}},
+  {"name": "pending-to-pending", "input": {"kind": "state", "from": "pending", "to": "pending"}, "expected": {"allowed": false}},
+  {"name": "pending-to-done", "input": {"kind": "state", "from": "pending", "to": "done"}, "expected": {"allowed": true}},
+  {"name": "done-to-reserved", "input": {"kind": "state", "from": "done", "to": "reserved"}, "expected": {"allowed": false}},
+  {"name": "done-to-transmitting", "input": {"kind": "state", "from": "done", "to": "transmitting"}, "expected": {"allowed": false}},
+  {"name": "done-to-issued", "input": {"kind": "state", "from": "done", "to": "issued"}, "expected": {"allowed": false}},
+  {"name": "done-to-verifying", "input": {"kind": "state", "from": "done", "to": "verifying"}, "expected": {"allowed": false}},
+  {"name": "done-to-uncertain", "input": {"kind": "state", "from": "done", "to": "uncertain"}, "expected": {"allowed": false}},
+  {"name": "done-to-retryable", "input": {"kind": "state", "from": "done", "to": "retryable"}, "expected": {"allowed": false}},
+  {"name": "done-to-committed", "input": {"kind": "state", "from": "done", "to": "committed"}, "expected": {"allowed": false}},
+  {"name": "done-to-superseded", "input": {"kind": "state", "from": "done", "to": "superseded"}, "expected": {"allowed": false}},
+  {"name": "done-to-rejected", "input": {"kind": "state", "from": "done", "to": "rejected"}, "expected": {"allowed": false}},
+  {"name": "done-to-expired", "input": {"kind": "state", "from": "done", "to": "expired"}, "expected": {"allowed": false}},
+  {"name": "done-to-aborted", "input": {"kind": "state", "from": "done", "to": "aborted"}, "expected": {"allowed": false}},
+  {"name": "done-to-pending", "input": {"kind": "state", "from": "done", "to": "pending"}, "expected": {"allowed": false}},
+  {"name": "done-to-done", "input": {"kind": "state", "from": "done", "to": "done"}, "expected": {"allowed": false}},
+  {
+   "name": "lease-owner",
+   "input": {
+    "kind": "lease",
+    "now": 1798372800000,
+    "row": {"state": "transmitting", "leaseOwner": "w1", "leaseUntil": 1798372800000, "fence": 3},
+    "actor": {"owner": "w1", "fence": 3, "to": "verifying"}
+   },
+   "expected": {"allowed": true, "fence": 3}
+  },
+  {
+   "name": "lease-owner-with-expired-lease-nobody-took",
+   "input": {
+    "kind": "lease",
+    "now": 1798372800000,
+    "row": {"state": "transmitting", "leaseOwner": "w1", "leaseUntil": 1798372799999, "fence": 3},
+    "actor": {"owner": "w1", "fence": 3, "to": "verifying"}
+   },
+   "expected": {"allowed": true, "fence": 3}
+  },
+  {
+   "name": "lease-owner-after-takeover-has-an-old-fence",
+   "input": {
+    "kind": "lease",
+    "now": 1798372800000,
+    "row": {"state": "transmitting", "leaseOwner": "w2", "leaseUntil": 1798372800000, "fence": 4},
+    "actor": {"owner": "w1", "fence": 3, "to": "verifying"}
+   },
+   "expected": {"allowed": false}
+  },
+  {
+   "name": "lease-other-while-leased",
+   "input": {
+    "kind": "lease",
+    "now": 1798372800000,
+    "row": {"state": "transmitting", "leaseOwner": "w1", "leaseUntil": 1798372800001, "fence": 3},
+    "actor": {"owner": "w2", "fence": 3, "to": "retryable"}
+   },
+   "expected": {"allowed": false}
+  },
+  {
+   "name": "lease-other-takes-over-expired",
+   "input": {
+    "kind": "lease",
+    "now": 1798372800000,
+    "row": {"state": "transmitting", "leaseOwner": "w1", "leaseUntil": 1798372800000, "fence": 3},
+    "actor": {"owner": "w2", "fence": 3, "to": "retryable"}
+   },
+   "expected": {"allowed": true, "fence": 4}
+  },
+  {
+   "name": "lease-other-takes-over-but-change-is-forbidden",
+   "input": {
+    "kind": "lease",
+    "now": 1798372800000,
+    "row": {"state": "transmitting", "leaseOwner": "w1", "leaseUntil": 1798372800000, "fence": 3},
+    "actor": {"owner": "w2", "fence": 3, "to": "committed"}
+   },
+   "expected": {"allowed": false}
+  },
+  {
+   "name": "lease-issued-needs-no-lease",
+   "input": {
+    "kind": "lease",
+    "now": 1798372800000,
+    "row": {"state": "issued", "leaseUntil": 0, "fence": 0},
+    "actor": {"owner": "w2", "fence": 0, "to": "aborted"}
+   },
+   "expected": {"allowed": true, "fence": 0}
+  },
+  {
+   "name": "take-free-row",
+   "input": {
+    "kind": "take",
+    "now": 1798372800000,
+    "read": {"state": "issued", "leaseUntil": 0, "fence": 0},
+    "current": {"state": "issued", "leaseUntil": 0, "fence": 0}
+   },
+   "expected": {"taken": true, "fence": 0}
+  },
+  {
+   "name": "take-another-was-faster",
+   "input": {
+    "kind": "take",
+    "now": 1798372800000,
+    "read": {"state": "issued", "leaseUntil": 0, "fence": 0},
+    "current": {"state": "issued", "leaseOwner": "op1", "leaseUntil": 1798372800001, "fence": 0}
+   },
+   "expected": {"taken": false}
+  },
+  {
+   "name": "take-another-was-faster-and-its-lease-ended",
+   "input": {
+    "kind": "take",
+    "now": 1798372800000,
+    "read": {"state": "issued", "leaseUntil": 0, "fence": 0},
+    "current": {"state": "issued", "leaseOwner": "op1", "leaseUntil": 1798372800000, "fence": 0}
+   },
+   "expected": {"taken": false}
+  },
+  {
+   "name": "take-live-lease",
+   "input": {
+    "kind": "take",
+    "now": 1798372800000,
+    "read": {"state": "issued", "leaseOwner": "op1", "leaseUntil": 1798372800001, "fence": 0},
+    "current": {"state": "issued", "leaseOwner": "op1", "leaseUntil": 1798372800001, "fence": 0}
+   },
+   "expected": {"taken": false}
+  },
+  {
+   "name": "take-expired-lease",
+   "input": {
+    "kind": "take",
+    "now": 1798372800000,
+    "read": {"state": "issued", "leaseOwner": "op1", "leaseUntil": 1798372800000, "fence": 0},
+    "current": {"state": "issued", "leaseOwner": "op1", "leaseUntil": 1798372800000, "fence": 0}
+   },
+   "expected": {"taken": true, "fence": 1}
+  },
+  {
+   "name": "take-expired-but-renewed-by-its-owner",
+   "input": {
+    "kind": "take",
+    "now": 1798372800000,
+    "read": {"state": "issued", "leaseOwner": "op1", "leaseUntil": 1798372800000, "fence": 0},
+    "current": {"state": "issued", "leaseOwner": "op1", "leaseUntil": 1798372800001, "fence": 0}
+   },
+   "expected": {"taken": false}
+  },
+  {
+   "name": "take-expired-lease-taken-by-another",
+   "input": {
+    "kind": "take",
+    "now": 1798372800000,
+    "read": {"state": "issued", "leaseOwner": "op1", "leaseUntil": 1798372800000, "fence": 0},
+    "current": {"state": "issued", "leaseOwner": "op2", "leaseUntil": 1798372800001, "fence": 1}
+   },
+   "expected": {"taken": false}
+  },
+  {
+   "name": "take-expired-lease-given-back",
+   "input": {
+    "kind": "take",
+    "now": 1798372800000,
+    "read": {"state": "issued", "leaseOwner": "op1", "leaseUntil": 1798372800000, "fence": 0},
+    "current": {"state": "issued", "leaseUntil": 0, "fence": 0}
+   },
+   "expected": {"taken": false}
+  },
+  {
+   "name": "take-state-changed",
+   "input": {
+    "kind": "take",
+    "now": 1798372800000,
+    "read": {"state": "issued", "leaseUntil": 0, "fence": 0},
+    "current": {"state": "aborted", "leaseUntil": 0, "fence": 0}
+   },
+   "expected": {"taken": false}
+  },
+  {
+   "name": "take-free-cleanup-row",
+   "input": {
+    "kind": "take",
+    "now": 1798372800000,
+    "read": {"state": "pending", "leaseUntil": 0, "fence": 0},
+    "current": {"state": "pending", "leaseUntil": 0, "fence": 0}
+   },
+   "expected": {"taken": true, "fence": 0}
+  }
+ ]
+}

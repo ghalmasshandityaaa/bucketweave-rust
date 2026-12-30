@@ -1,0 +1,476 @@
+{
+ "contractVersion": 1,
+ "schemaVersion": 1,
+ "tables": [
+  {
+   "name": "bucketweave_migrations",
+   "migration": "0001_core",
+   "primaryKey": ["id"],
+   "unique": [],
+   "indexes": [],
+   "columns": [
+    {"name": "id", "type": "text", "nullable": false, "maxBytes": 64, "meaning": "Migration id, for example 0001_core"},
+    {"name": "checksum", "type": "text", "nullable": false, "maxBytes": 64, "meaning": "SHA-256 of the SQL file for this dialect"},
+    {"name": "applied_at", "type": "int64", "nullable": false, "meaning": "Time it was applied, ms"},
+    {"name": "min_reader", "type": "int64", "nullable": false, "meaning": "Lowest schema version of an engine that may read"},
+    {"name": "min_writer", "type": "int64", "nullable": false, "meaning": "Lowest schema version of an engine that may write"}
+   ]
+  },
+  {
+   "name": "bucketweave_routes",
+   "migration": "0001_core",
+   "primaryKey": ["namespace", "logical_key"],
+   "unique": [],
+   "indexes": [["target_fp", "physical_key"], ["state", "updated_at"]],
+   "columns": [
+    {"name": "namespace", "type": "bytes-key", "nullable": false, "maxBytes": 63, "meaning": "Namespace of the client"},
+    {"name": "logical_key", "type": "bytes-key", "nullable": false, "maxBytes": 1024, "meaning": "Logical key, UTF-8 bytes"},
+    {"name": "state", "type": "text", "nullable": false, "maxBytes": 16, "meaning": "live or deleted (tombstone)"},
+    {
+     "name": "revision",
+     "type": "int64",
+     "nullable": false,
+     "meaning": "Starts at 1, +1 on every publish, delete, metadata or location change"
+    },
+    {"name": "generation", "type": "text", "nullable": false, "maxBytes": 32, "meaning": "Current generation; empty in a tombstone"},
+    {"name": "provider_id", "type": "text", "nullable": false, "maxBytes": 63, "meaning": "Provider id in the configuration"},
+    {"name": "target_fp", "type": "text", "nullable": false, "maxBytes": 64, "meaning": "Target fingerprint (SPEC section 2)"},
+    {
+     "name": "physical_key",
+     "type": "bytes-key",
+     "nullable": false,
+     "maxBytes": 1024,
+     "meaning": "Object key at the provider; empty in a tombstone"
+    },
+    {"name": "provider_version", "type": "text", "nullable": true, "meaning": "Version id given by a versioned bucket"},
+    {
+     "name": "ownership",
+     "type": "text",
+     "nullable": false,
+     "maxBytes": 8,
+     "meaning": "managed or external; empty in a tombstone or marker. External (adopted) bytes are never deleted"
+    },
+    {"name": "size", "type": "int64", "nullable": false, "meaning": "Logical size in bytes"},
+    {"name": "stored_size", "type": "int64", "nullable": false, "meaning": "Physical size in bytes, after transforms"},
+    {"name": "sha256", "type": "text", "nullable": true, "maxBytes": 64, "meaning": "SHA-256 of the logical bytes, lowercase hex"},
+    {"name": "etag", "type": "text", "nullable": true, "meaning": "ETag of the physical object as the provider sent it"},
+    {"name": "content_type", "type": "text", "nullable": false, "meaning": "Content type; empty in a tombstone, a marker and a cleanup row"},
+    {"name": "metadata", "type": "json", "nullable": false, "meaning": "User metadata, canonical JSON, {} when empty"},
+    {"name": "tags", "type": "json", "nullable": false, "meaning": "Tags, canonical JSON, {} when empty"},
+    {"name": "transform", "type": "json", "nullable": true, "meaning": "Transform descriptor (SPEC section 12); null when stored as is"},
+    {"name": "copies", "type": "int64", "nullable": false, "meaning": "Healthy copies; 1 without the replicas feature"},
+    {
+     "name": "policy_revision",
+     "type": "text",
+     "nullable": false,
+     "maxBytes": 128,
+     "meaning": "Policy revision the placement was decided under; empty in a tombstone"
+    },
+    {
+     "name": "created_at",
+     "type": "int64",
+     "nullable": false,
+     "meaning": "Time the key became live, ms. An overwrite keeps it, a put after a tombstone sets it anew"
+    },
+    {"name": "updated_at", "type": "int64", "nullable": false, "meaning": "Time of the last revision, ms"}
+   ]
+  },
+  {
+   "name": "bucketweave_transfers",
+   "migration": "0001_core",
+   "primaryKey": ["id"],
+   "unique": [["namespace", "idem_key"]],
+   "indexes": [["state", "next_at"], ["namespace", "logical_key"], ["target_fp", "state"]],
+   "columns": [
+    {"name": "id", "type": "text", "nullable": false, "maxBytes": 32, "meaning": "Transfer id, also the public operation id and upload id"},
+    {"name": "namespace", "type": "bytes-key", "nullable": false, "maxBytes": 63, "meaning": "Namespace of the client"},
+    {"name": "logical_key", "type": "bytes-key", "nullable": false, "maxBytes": 1024, "meaning": "Logical key, UTF-8 bytes"},
+    {"name": "kind", "type": "text", "nullable": false, "maxBytes": 16, "meaning": "put, direct, multipart, copy or cleanup"},
+    {"name": "state", "type": "text", "nullable": false, "maxBytes": 16, "meaning": "Transfer state (SPEC section 6)"},
+    {
+     "name": "generation",
+     "type": "text",
+     "nullable": false,
+     "maxBytes": 32,
+     "meaning": "Generation this attempt writes, or the one a cleanup row deletes"
+    },
+    {"name": "base_revision", "type": "int64", "nullable": false, "meaning": "Route revision seen at admission; 0 when there was no route"},
+    {"name": "provider_id", "type": "text", "nullable": false, "maxBytes": 63, "meaning": "Provider id in the configuration"},
+    {"name": "target_fp", "type": "text", "nullable": false, "maxBytes": 64, "meaning": "Target fingerprint (SPEC section 2)"},
+    {
+     "name": "physical_key",
+     "type": "bytes-key",
+     "nullable": false,
+     "maxBytes": 1024,
+     "meaning": "Final object key; in a cleanup row the key to delete"
+    },
+    {"name": "staging_key", "type": "bytes-key", "nullable": true, "maxBytes": 1024, "meaning": "Staging object key of a direct upload"},
+    {"name": "provider_version", "type": "text", "nullable": true, "meaning": "Version id given by a versioned bucket"},
+    {
+     "name": "remote_upload_id",
+     "type": "text",
+     "nullable": true,
+     "meaning": "Multipart upload id at the provider; in a cleanup row the upload to abort before the key is deleted"
+    },
+    {"name": "part_size", "type": "int64", "nullable": true, "meaning": "Declared part size of a multipart session"},
+    {"name": "size", "type": "int64", "nullable": false, "meaning": "Logical size in bytes"},
+    {"name": "stored_size", "type": "int64", "nullable": false, "meaning": "Physical size in bytes, after transforms"},
+    {"name": "sha256", "type": "text", "nullable": true, "maxBytes": 64, "meaning": "SHA-256 of the logical bytes, lowercase hex"},
+    {"name": "etag", "type": "text", "nullable": true, "meaning": "ETag of the physical object as the provider sent it"},
+    {"name": "content_type", "type": "text", "nullable": false, "meaning": "Content type; empty in a tombstone, a marker and a cleanup row"},
+    {"name": "metadata", "type": "json", "nullable": false, "meaning": "User metadata, canonical JSON, {} when empty"},
+    {"name": "tags", "type": "json", "nullable": false, "meaning": "Tags, canonical JSON, {} when empty"},
+    {"name": "transform", "type": "json", "nullable": true, "meaning": "Transform descriptor (SPEC section 12); null when stored as is"},
+    {
+     "name": "caller_scope",
+     "type": "text",
+     "nullable": true,
+     "maxBytes": 64,
+     "meaning": "SHA-256 of the UTF-8 bytes of the callerScope string"
+    },
+    {"name": "idem_key", "type": "text", "nullable": true, "maxBytes": 64, "meaning": "SHA-256 of the operation name and token"},
+    {"name": "idem_fp", "type": "text", "nullable": true, "maxBytes": 64, "meaning": "SHA-256 of the normalised request"},
+    {
+     "name": "charges",
+     "type": "json",
+     "nullable": false,
+     "meaning": "Usage this row still holds, canonical JSON (SPEC section 5.2); [] in a terminal or retryable row"
+    },
+    {
+     "name": "attempt",
+     "type": "int64",
+     "nullable": false,
+     "meaning": "Number of the physical identity in use, from 1; an in-place retry does not change it. In a cleanup row the number of failed deletes, from 0"
+    },
+    {
+     "name": "lease_owner",
+     "type": "text",
+     "nullable": true,
+     "maxBytes": 64,
+     "meaning": "Random id of the operation or maintenance item holding the lease; null when free"
+    },
+    {"name": "lease_until", "type": "int64", "nullable": false, "meaning": "End of the lease, ms; 0 when not leased"},
+    {"name": "fence", "type": "int64", "nullable": false, "meaning": "Starts at 0, +1 for every takeover of an expired lease"},
+    {"name": "expires_at", "type": "int64", "nullable": true, "meaning": "End of validity of a ticket or session, ms"},
+    {
+     "name": "next_at",
+     "type": "int64",
+     "nullable": false,
+     "meaning": "Earliest time maintenance should look at the row; in a terminal row the time to prune it"
+    },
+    {"name": "final_after", "type": "int64", "nullable": true, "meaning": "A late upstream write may land until this time, ms"},
+    {
+     "name": "last_error",
+     "type": "text",
+     "nullable": true,
+     "maxBytes": 64,
+     "meaning": "Stable error code of the last failure. CONTENT_CHECK_FAILED in an issued or verifying row: a content check is required and outstanding"
+    },
+    {"name": "result", "type": "json", "nullable": true, "meaning": "Receipt, canonical JSON"},
+    {
+     "name": "policy_revision",
+     "type": "text",
+     "nullable": false,
+     "maxBytes": 128,
+     "meaning": "Policy revision the placement was decided under"
+    },
+    {"name": "created_at", "type": "int64", "nullable": false, "meaning": "Creation time, ms"},
+    {"name": "updated_at", "type": "int64", "nullable": false, "meaning": "Time of the last change, ms"}
+   ]
+  },
+  {
+   "name": "bucketweave_usage",
+   "migration": "0001_core",
+   "primaryKey": ["scope", "metric", "window_id"],
+   "unique": [],
+   "indexes": [],
+   "columns": [
+    {"name": "scope", "type": "text", "nullable": false, "maxBytes": 63, "meaning": "Billing group"},
+    {
+     "name": "metric",
+     "type": "text",
+     "nullable": false,
+     "maxBytes": 32,
+     "meaning": "Metric (SPEC section 4), or gate for the admission lock row"
+    },
+    {
+     "name": "window_id",
+     "type": "text",
+     "nullable": false,
+     "maxBytes": 32,
+     "meaning": "Stored window id; empty for window none and for the gate"
+    },
+    {"name": "reserved", "type": "int64", "nullable": false, "meaning": "Held for open transfers"},
+    {"name": "committed", "type": "int64", "nullable": false, "meaning": "Settled"},
+    {"name": "updated_at", "type": "int64", "nullable": false, "meaning": "Time of the last change, ms"}
+   ]
+  },
+  {
+   "name": "bucketweave_cursors",
+   "migration": "0001_core",
+   "primaryKey": ["namespace", "name"],
+   "unique": [],
+   "indexes": [],
+   "columns": [
+    {
+     "name": "namespace",
+     "type": "bytes-key",
+     "nullable": false,
+     "maxBytes": 63,
+     "meaning": "Namespace; empty for rows shared by the whole database"
+    },
+    {"name": "name", "type": "text", "nullable": false, "maxBytes": 190, "meaning": "Name of the value (SPEC section 5.2)"},
+    {"name": "value", "type": "text", "nullable": false, "meaning": "Value"},
+    {"name": "revision", "type": "int64", "nullable": false, "meaning": "Starts at 1, +1 on every change"},
+    {"name": "updated_at", "type": "int64", "nullable": false, "meaning": "Time of the last change, ms"}
+   ]
+  },
+  {
+   "name": "bucketweave_versions",
+   "migration": "0002_versions",
+   "primaryKey": ["namespace", "logical_key", "revision"],
+   "unique": [["namespace", "generation"]],
+   "indexes": [["target_fp", "physical_key"], ["namespace", "noncurrent_at"]],
+   "columns": [
+    {"name": "namespace", "type": "bytes-key", "nullable": false, "maxBytes": 63, "meaning": "Namespace of the client"},
+    {"name": "logical_key", "type": "bytes-key", "nullable": false, "maxBytes": 1024, "meaning": "Logical key, UTF-8 bytes"},
+    {"name": "revision", "type": "int64", "nullable": false, "meaning": "Route revision at which this version was published"},
+    {"name": "generation", "type": "text", "nullable": false, "maxBytes": 32, "meaning": "Generation; a marker has its own random id here"},
+    {"name": "kind", "type": "text", "nullable": false, "maxBytes": 8, "meaning": "object, or marker for a delete"},
+    {
+     "name": "provider_id",
+     "type": "text",
+     "nullable": false,
+     "maxBytes": 63,
+     "meaning": "Provider id of the primary copy; empty in a marker"
+    },
+    {
+     "name": "target_fp",
+     "type": "text",
+     "nullable": false,
+     "maxBytes": 64,
+     "meaning": "Target fingerprint of the primary copy; empty in a marker"
+    },
+    {
+     "name": "physical_key",
+     "type": "bytes-key",
+     "nullable": false,
+     "maxBytes": 1024,
+     "meaning": "Object key at the provider; empty in a marker"
+    },
+    {"name": "provider_version", "type": "text", "nullable": true, "meaning": "Version id given by a versioned bucket"},
+    {
+     "name": "ownership",
+     "type": "text",
+     "nullable": false,
+     "maxBytes": 8,
+     "meaning": "managed or external; empty in a tombstone or marker. External (adopted) bytes are never deleted"
+    },
+    {"name": "size", "type": "int64", "nullable": false, "meaning": "Logical size in bytes"},
+    {"name": "stored_size", "type": "int64", "nullable": false, "meaning": "Physical size in bytes, after transforms"},
+    {"name": "sha256", "type": "text", "nullable": true, "maxBytes": 64, "meaning": "SHA-256 of the logical bytes, lowercase hex"},
+    {"name": "etag", "type": "text", "nullable": true, "meaning": "ETag of the physical object as the provider sent it"},
+    {"name": "content_type", "type": "text", "nullable": false, "meaning": "Content type; empty in a tombstone, a marker and a cleanup row"},
+    {"name": "metadata", "type": "json", "nullable": false, "meaning": "User metadata, canonical JSON, {} when empty"},
+    {"name": "tags", "type": "json", "nullable": false, "meaning": "Tags, canonical JSON, {} when empty"},
+    {"name": "transform", "type": "json", "nullable": true, "meaning": "Transform descriptor (SPEC section 12); null when stored as is"},
+    {
+     "name": "policy_revision",
+     "type": "text",
+     "nullable": false,
+     "maxBytes": 128,
+     "meaning": "Policy revision the placement was decided under"
+    },
+    {"name": "noncurrent_at", "type": "int64", "nullable": true, "meaning": "Time it stopped being current, ms; null while current"},
+    {"name": "retention_mode", "type": "text", "nullable": true, "maxBytes": 16, "meaning": "governance or compliance"},
+    {"name": "retain_until", "type": "int64", "nullable": true, "meaning": "End of the retention, ms"},
+    {"name": "legal_hold", "type": "int64", "nullable": false, "meaning": "1 when held, else 0"},
+    {
+     "name": "provider_enforced",
+     "type": "int64",
+     "nullable": false,
+     "meaning": "1 when the provider's object lock enforces the retention too, else 0"
+    },
+    {"name": "created_at", "type": "int64", "nullable": false, "meaning": "Creation time, ms"},
+    {"name": "updated_at", "type": "int64", "nullable": false, "meaning": "Time of the last change, ms"}
+   ]
+  },
+  {
+   "name": "bucketweave_replicas",
+   "migration": "0003_replicas",
+   "primaryKey": ["namespace", "generation", "target_fp"],
+   "unique": [],
+   "indexes": [["target_fp", "physical_key"], ["namespace", "state", "verified_at"], ["namespace", "logical_key"], ["transfer_id"]],
+   "columns": [
+    {"name": "namespace", "type": "bytes-key", "nullable": false, "maxBytes": 63, "meaning": "Namespace of the client"},
+    {"name": "generation", "type": "text", "nullable": false, "maxBytes": 32, "meaning": "Generation this copy holds"},
+    {"name": "target_fp", "type": "text", "nullable": false, "maxBytes": 64, "meaning": "Target fingerprint (SPEC section 2)"},
+    {"name": "provider_id", "type": "text", "nullable": false, "maxBytes": 63, "meaning": "Provider id in the configuration"},
+    {"name": "logical_key", "type": "bytes-key", "nullable": false, "maxBytes": 1024, "meaning": "Logical key, UTF-8 bytes"},
+    {"name": "physical_key", "type": "bytes-key", "nullable": false, "maxBytes": 1024, "meaning": "Object key at the provider"},
+    {"name": "provider_version", "type": "text", "nullable": true, "meaning": "Version id given by a versioned bucket"},
+    {
+     "name": "ownership",
+     "type": "text",
+     "nullable": false,
+     "maxBytes": 8,
+     "meaning": "managed or external; empty in a tombstone or marker. External (adopted) bytes are never deleted"
+    },
+    {
+     "name": "state",
+     "type": "text",
+     "nullable": false,
+     "maxBytes": 16,
+     "meaning": "writing, healthy, missing or quarantined. Only healthy copies are read"
+    },
+    {"name": "stored_size", "type": "int64", "nullable": false, "meaning": "Physical size in bytes"},
+    {"name": "etag", "type": "text", "nullable": true, "meaning": "ETag as the provider sent it"},
+    {
+     "name": "transfer_id",
+     "type": "text",
+     "nullable": true,
+     "maxBytes": 32,
+     "meaning": "Transfer that writes this copy, while state is writing"
+    },
+    {
+     "name": "charges",
+     "type": "json",
+     "nullable": false,
+     "meaning": "Usage held by this copy, same form as transfers.charges; [] for the primary while writing, its transfer holds it"
+    },
+    {"name": "verified_at", "type": "int64", "nullable": true, "meaning": "Time the bytes were last read back and matched, ms"},
+    {"name": "last_error", "type": "text", "nullable": true, "maxBytes": 64, "meaning": "Stable error code of the last failed check"},
+    {"name": "created_at", "type": "int64", "nullable": false, "meaning": "Creation time, ms"},
+    {"name": "updated_at", "type": "int64", "nullable": false, "meaning": "Time of the last change, ms"}
+   ]
+  },
+  {
+   "name": "bucketweave_parts",
+   "migration": "0004_parts",
+   "primaryKey": ["transfer_id", "part_number"],
+   "unique": [],
+   "indexes": [],
+   "columns": [
+    {"name": "transfer_id", "type": "text", "nullable": false, "maxBytes": 32, "meaning": "Multipart transfer"},
+    {"name": "part_number", "type": "int64", "nullable": false, "meaning": "1 to 10000"},
+    {"name": "size", "type": "int64", "nullable": false, "meaning": "Size in bytes"},
+    {"name": "etag", "type": "text", "nullable": true, "meaning": "ETag the provider returned for the part; null while only signed"},
+    {"name": "sha256", "type": "text", "nullable": true, "maxBytes": 64, "meaning": "SHA-256 of the part, when known"},
+    {"name": "created_at", "type": "int64", "nullable": false, "meaning": "Creation time, ms"},
+    {"name": "updated_at", "type": "int64", "nullable": false, "meaning": "Time of the last change, ms"}
+   ]
+  },
+  {
+   "name": "bucketweave_jobs",
+   "migration": "0005_jobs",
+   "primaryKey": ["id"],
+   "unique": [["namespace", "dedupe_key"]],
+   "indexes": [["state", "next_at"], ["target_fp", "state"]],
+   "columns": [
+    {"name": "id", "type": "text", "nullable": false, "maxBytes": 32, "meaning": "Job id"},
+    {"name": "namespace", "type": "bytes-key", "nullable": false, "maxBytes": 63, "meaning": "Namespace of the client"},
+    {
+     "name": "kind",
+     "type": "text",
+     "nullable": false,
+     "maxBytes": 32,
+     "meaning": "repair, backfill, drain, move-prefix, sync, lifecycle, scrub or import"
+    },
+    {
+     "name": "state",
+     "type": "text",
+     "nullable": false,
+     "maxBytes": 16,
+     "meaning": "pending, paused, done, failed or cancelled. Leased means running"
+    },
+    {
+     "name": "dedupe_key",
+     "type": "text",
+     "nullable": true,
+     "maxBytes": 128,
+     "meaning": "Prevents a second open job for the same work; null once done or cancelled"
+    },
+    {"name": "logical_key", "type": "bytes-key", "nullable": true, "maxBytes": 1024, "meaning": "Object the job is about"},
+    {"name": "generation", "type": "text", "nullable": true, "maxBytes": 32, "meaning": "Generation the job is about"},
+    {"name": "provider_id", "type": "text", "nullable": true, "maxBytes": 63, "meaning": "Provider the job works on"},
+    {"name": "target_fp", "type": "text", "nullable": true, "maxBytes": 64, "meaning": "Target the job works on"},
+    {"name": "params", "type": "json", "nullable": false, "meaning": "Parameters, canonical JSON"},
+    {"name": "position", "type": "text", "nullable": true, "meaning": "Where to resume; opaque to everything but the job kind"},
+    {"name": "progress", "type": "json", "nullable": false, "meaning": "Counters, canonical JSON with decimal strings"},
+    {"name": "attempt", "type": "int64", "nullable": false, "meaning": "Failed attempts since the last progress"},
+    {
+     "name": "lease_owner",
+     "type": "text",
+     "nullable": true,
+     "maxBytes": 64,
+     "meaning": "Random id of the operation or maintenance item holding the lease; null when free"
+    },
+    {"name": "lease_until", "type": "int64", "nullable": false, "meaning": "End of the lease, ms; 0 when not leased"},
+    {"name": "fence", "type": "int64", "nullable": false, "meaning": "Starts at 0, +1 for every takeover of an expired lease"},
+    {"name": "next_at", "type": "int64", "nullable": false, "meaning": "Earliest time to run, ms; in a terminal row the time to prune it"},
+    {"name": "last_error", "type": "text", "nullable": true, "maxBytes": 64, "meaning": "Stable error code of the last failure"},
+    {"name": "created_at", "type": "int64", "nullable": false, "meaning": "Creation time, ms"},
+    {"name": "updated_at", "type": "int64", "nullable": false, "meaning": "Time of the last change, ms"}
+   ]
+  },
+  {
+   "name": "bucketweave_outbox",
+   "migration": "0006_outbox",
+   "primaryKey": ["id"],
+   "unique": [],
+   "indexes": [["namespace", "state", "next_at"], ["namespace", "logical_key", "sequence"]],
+   "columns": [
+    {"name": "id", "type": "text", "nullable": false, "maxBytes": 32, "meaning": "Event id, the same on every delivery"},
+    {"name": "namespace", "type": "bytes-key", "nullable": false, "maxBytes": 63, "meaning": "Namespace of the client"},
+    {"name": "logical_key", "type": "bytes-key", "nullable": false, "maxBytes": 1024, "meaning": "Logical key, UTF-8 bytes"},
+    {"name": "sequence", "type": "int64", "nullable": false, "meaning": "Route revision the event belongs to; orders the events of one key"},
+    {"name": "event_type", "type": "text", "nullable": false, "maxBytes": 64, "meaning": "Event type (SPEC section 13)"},
+    {"name": "payload", "type": "json", "nullable": false, "meaning": "Event, canonical JSON"},
+    {"name": "state", "type": "text", "nullable": false, "maxBytes": 16, "meaning": "pending or acked"},
+    {"name": "attempt", "type": "int64", "nullable": false, "meaning": "Number of claims so far"},
+    {
+     "name": "lease_owner",
+     "type": "text",
+     "nullable": true,
+     "maxBytes": 64,
+     "meaning": "Random id of the operation or maintenance item holding the lease; null when free"
+    },
+    {"name": "lease_until", "type": "int64", "nullable": false, "meaning": "End of the lease, ms; 0 when not leased"},
+    {"name": "fence", "type": "int64", "nullable": false, "meaning": "Starts at 0, +1 for every takeover of an expired lease"},
+    {"name": "next_at", "type": "int64", "nullable": false, "meaning": "Earliest time to deliver, ms; in an acked row the time to prune it"},
+    {"name": "last_error", "type": "text", "nullable": true, "maxBytes": 64, "meaning": "Code given to reschedule"},
+    {"name": "created_at", "type": "int64", "nullable": false, "meaning": "Creation time, ms"},
+    {"name": "updated_at", "type": "int64", "nullable": false, "meaning": "Time of the last change, ms"}
+   ]
+  },
+  {
+   "name": "bucketweave_audit",
+   "migration": "0007_audit",
+   "primaryKey": ["namespace", "seq"],
+   "unique": [],
+   "indexes": [["namespace", "logical_key"]],
+   "columns": [
+    {"name": "namespace", "type": "bytes-key", "nullable": false, "maxBytes": 63, "meaning": "Namespace of the client"},
+    {"name": "seq", "type": "int64", "nullable": false, "meaning": "Position in the chain of the namespace, from 1 without gaps"},
+    {"name": "occurred_at", "type": "int64", "nullable": false, "meaning": "Time of the change, ms"},
+    {
+     "name": "actor",
+     "type": "text",
+     "nullable": true,
+     "meaning": "attributes.actor of the call when it is a string; the principal itself is never stored"
+    },
+    {"name": "action", "type": "text", "nullable": false, "maxBytes": 32, "meaning": "Action (SPEC section 13)"},
+    {"name": "logical_key", "type": "bytes-key", "nullable": true, "maxBytes": 1024, "meaning": "Object concerned"},
+    {"name": "generation", "type": "text", "nullable": true, "maxBytes": 32, "meaning": "Generation concerned"},
+    {"name": "revision", "type": "int64", "nullable": true, "meaning": "Route revision after the change"},
+    {"name": "provider_id", "type": "text", "nullable": true, "maxBytes": 63, "meaning": "Provider concerned"},
+    {"name": "operation_id", "type": "text", "nullable": true, "maxBytes": 32, "meaning": "Transfer or job id"},
+    {"name": "outcome", "type": "text", "nullable": false, "maxBytes": 16, "meaning": "ok, denied or failed"},
+    {"name": "code", "type": "text", "nullable": true, "maxBytes": 64, "meaning": "Stable error code when the outcome is not ok"},
+    {"name": "details", "type": "json", "nullable": false, "meaning": "More facts, canonical JSON, {} when none (EXTENSIONS.md section 12)"},
+    {"name": "prev_hash", "type": "text", "nullable": false, "maxBytes": 64, "meaning": "Hash of the row before; empty in the first row"},
+    {"name": "hash", "type": "text", "nullable": false, "maxBytes": 64, "meaning": "SPEC section 16, audit"}
+   ]
+  }
+ ]
+}

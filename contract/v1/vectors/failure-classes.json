@@ -1,0 +1,247 @@
+{
+ "contractVersion": 1,
+ "name": "failure-classes",
+ "description": "Section 9. What came back from the provider to class, actions and public code. Lists of codes are in errors.json.",
+ "cases": [
+  {
+   "name": "dns",
+   "input": {"network": "dns", "bytesSent": false},
+   "expected": {"class": "connect", "sameTarget": "retry", "otherTarget": "yes", "code": "PROVIDER_UNAVAILABLE"}
+  },
+  {
+   "name": "refused",
+   "input": {"network": "refused", "bytesSent": false},
+   "expected": {"class": "connect", "sameTarget": "retry", "otherTarget": "yes", "code": "PROVIDER_UNAVAILABLE"}
+  },
+  {
+   "name": "connect-timeout",
+   "input": {"network": "timeout", "bytesSent": false},
+   "expected": {"class": "connect", "sameTarget": "retry", "otherTarget": "yes", "code": "PROVIDER_UNAVAILABLE"}
+  },
+  {
+   "name": "tls-handshake-broken-off",
+   "input": {"network": "tls-handshake", "bytesSent": false},
+   "expected": {"class": "connect", "sameTarget": "retry", "otherTarget": "yes", "code": "PROVIDER_UNAVAILABLE"}
+  },
+  {
+   "name": "tls-certificate-not-trusted",
+   "input": {"network": "tls-verify", "bytesSent": false},
+   "expected": {"class": "auth", "sameTarget": "stop", "otherTarget": "no", "code": "PROVIDER_AUTH"}
+  },
+  {
+   "name": "reset-before-sending",
+   "input": {"network": "reset", "bytesSent": false},
+   "expected": {"class": "connect", "sameTarget": "retry", "otherTarget": "yes", "code": "PROVIDER_UNAVAILABLE"}
+  },
+  {
+   "name": "reset-after-sending",
+   "input": {"network": "reset", "bytesSent": true},
+   "expected": {"class": "transient", "sameTarget": "reconcile-then-retry", "otherTarget": "after-reconcile", "code": "PROVIDER_UNAVAILABLE"}
+  },
+  {
+   "name": "timeout-after-sending",
+   "input": {"network": "timeout", "bytesSent": true},
+   "expected": {"class": "transient", "sameTarget": "reconcile-then-retry", "otherTarget": "after-reconcile", "code": "PROVIDER_UNAVAILABLE"}
+  },
+  {
+   "name": "429-no-body",
+   "input": {"status": 429},
+   "expected": {"class": "throttled", "sameTarget": "retry-after", "otherTarget": "if-replayable", "code": "THROTTLED"}
+  },
+  {
+   "name": "503-slow-down",
+   "input": {"status": 503, "code": "SlowDown"},
+   "expected": {"class": "throttled", "sameTarget": "retry-after", "otherTarget": "if-replayable", "code": "THROTTLED"}
+  },
+  {
+   "name": "503-minio-slow-down",
+   "input": {"status": 503, "code": "SlowDownWrite"},
+   "expected": {"class": "throttled", "sameTarget": "retry-after", "otherTarget": "if-replayable", "code": "THROTTLED"}
+  },
+  {
+   "name": "503-unavailable",
+   "input": {"status": 503, "code": "ServiceUnavailable"},
+   "expected": {"class": "transient", "sameTarget": "reconcile-then-retry", "otherTarget": "after-reconcile", "code": "PROVIDER_UNAVAILABLE"}
+  },
+  {
+   "name": "503-no-body",
+   "input": {"status": 503},
+   "expected": {"class": "transient", "sameTarget": "reconcile-then-retry", "otherTarget": "after-reconcile", "code": "PROVIDER_UNAVAILABLE"}
+  },
+  {
+   "name": "500-internal",
+   "input": {"status": 500, "code": "InternalError"},
+   "expected": {"class": "transient", "sameTarget": "reconcile-then-retry", "otherTarget": "after-reconcile", "code": "PROVIDER_UNAVAILABLE"}
+  },
+  {
+   "name": "502-html",
+   "input": {"status": 502},
+   "expected": {"class": "transient", "sameTarget": "reconcile-then-retry", "otherTarget": "after-reconcile", "code": "PROVIDER_UNAVAILABLE"}
+  },
+  {
+   "name": "200-with-slow-down-document",
+   "input": {"status": 200, "code": "SlowDown"},
+   "expected": {"class": "throttled", "sameTarget": "retry-after", "otherTarget": "if-replayable", "code": "THROTTLED"}
+  },
+  {
+   "name": "200-with-internal-error-document",
+   "input": {"status": 200, "code": "InternalError"},
+   "expected": {"class": "transient", "sameTarget": "reconcile-then-retry", "otherTarget": "after-reconcile", "code": "PROVIDER_UNAVAILABLE"}
+  },
+  {
+   "name": "400-request-timeout",
+   "input": {"status": 400, "code": "RequestTimeout"},
+   "expected": {"class": "transient", "sameTarget": "reconcile-then-retry", "otherTarget": "after-reconcile", "code": "PROVIDER_UNAVAILABLE"}
+  },
+  {
+   "name": "408",
+   "input": {"status": 408},
+   "expected": {"class": "transient", "sameTarget": "reconcile-then-retry", "otherTarget": "after-reconcile", "code": "PROVIDER_UNAVAILABLE"}
+  },
+  {
+   "name": "507-no-body",
+   "input": {"status": 507},
+   "expected": {"class": "quota", "sameTarget": "suspend-writes", "otherTarget": "other-billing-group", "code": "PROVIDER_QUOTA"}
+  },
+  {
+   "name": "507-minio-full",
+   "input": {"status": 507, "code": "XMinioStorageFull"},
+   "expected": {"class": "quota", "sameTarget": "suspend-writes", "otherTarget": "other-billing-group", "code": "PROVIDER_QUOTA"}
+  },
+  {
+   "name": "403-ceph-quota",
+   "input": {"status": 403, "code": "QuotaExceeded"},
+   "expected": {"class": "quota", "sameTarget": "suspend-writes", "otherTarget": "other-billing-group", "code": "PROVIDER_QUOTA"}
+  },
+  {
+   "name": "400-minio-bucket-quota",
+   "input": {"status": 400, "code": "XMinioAdminBucketQuotaExceeded"},
+   "expected": {"class": "quota", "sameTarget": "suspend-writes", "otherTarget": "other-billing-group", "code": "PROVIDER_QUOTA"}
+  },
+  {
+   "name": "403-b2-cap",
+   "input": {"status": 403, "code": "AccessDenied", "message": "Cannot upload files, storage cap exceeded. See the Caps & Alerts page."},
+   "expected": {"class": "quota", "sameTarget": "suspend-writes", "otherTarget": "other-billing-group", "code": "PROVIDER_QUOTA"}
+  },
+  {
+   "name": "403-access-denied",
+   "input": {"status": 403, "code": "AccessDenied", "message": "Access Denied"},
+   "expected": {"class": "auth", "sameTarget": "stop", "otherTarget": "no", "code": "PROVIDER_AUTH"}
+  },
+  {
+   "name": "403-no-body",
+   "input": {"status": 403},
+   "expected": {"class": "auth", "sameTarget": "stop", "otherTarget": "no", "code": "PROVIDER_AUTH"}
+  },
+  {
+   "name": "401",
+   "input": {"status": 401},
+   "expected": {"class": "auth", "sameTarget": "stop", "otherTarget": "no", "code": "PROVIDER_AUTH"}
+  },
+  {
+   "name": "403-signature",
+   "input": {"status": 403, "code": "SignatureDoesNotMatch"},
+   "expected": {"class": "auth", "sameTarget": "stop", "otherTarget": "no", "code": "PROVIDER_AUTH"}
+  },
+  {
+   "name": "403-clock-skew",
+   "input": {"status": 403, "code": "RequestTimeTooSkewed"},
+   "expected": {"class": "auth", "sameTarget": "stop", "otherTarget": "no", "code": "PROVIDER_AUTH"}
+  },
+  {
+   "name": "400-expired-token",
+   "input": {"status": 400, "code": "ExpiredToken"},
+   "expected": {"class": "auth", "sameTarget": "stop", "otherTarget": "no", "code": "PROVIDER_AUTH"}
+  },
+  {
+   "name": "400-wrong-signing-region",
+   "input": {"status": 400, "code": "AuthorizationHeaderMalformed"},
+   "expected": {"class": "auth", "sameTarget": "stop", "otherTarget": "no", "code": "PROVIDER_AUTH"}
+  },
+  {
+   "name": "400-invalid-argument",
+   "input": {"status": 400, "code": "InvalidArgument"},
+   "expected": {"class": "invalid", "sameTarget": "stop", "otherTarget": "no", "code": "PROVIDER_REJECTED"}
+  },
+  {
+   "name": "400-entity-too-large",
+   "input": {"status": 400, "code": "EntityTooLarge"},
+   "expected": {"class": "invalid", "sameTarget": "stop", "otherTarget": "no", "code": "PROVIDER_REJECTED"}
+  },
+  {
+   "name": "409-conflict",
+   "input": {"status": 409, "code": "OperationAborted"},
+   "expected": {"class": "invalid", "sameTarget": "stop", "otherTarget": "no", "code": "PROVIDER_REJECTED"}
+  },
+  {
+   "name": "411",
+   "input": {"status": 411},
+   "expected": {"class": "invalid", "sameTarget": "stop", "otherTarget": "no", "code": "PROVIDER_REJECTED"}
+  },
+  {
+   "name": "412",
+   "input": {"status": 412, "code": "PreconditionFailed"},
+   "expected": {"class": "invalid", "sameTarget": "stop", "otherTarget": "no", "code": "PROVIDER_REJECTED"}
+  },
+  {
+   "name": "301-wrong-region",
+   "input": {"status": 301, "code": "PermanentRedirect"},
+   "expected": {"class": "invalid", "sameTarget": "stop", "otherTarget": "no", "code": "PROVIDER_REJECTED"}
+  },
+  {
+   "name": "404-recorded-copy",
+   "input": {"status": 404, "code": "NoSuchKey", "recordedCopy": true},
+   "expected": {"class": "missing", "sameTarget": "flag-drift", "otherTarget": "verified-copy", "code": "ROUTE_UNAVAILABLE"}
+  },
+  {
+   "name": "404-recorded-copy-head",
+   "input": {"status": 404, "recordedCopy": true},
+   "expected": {"class": "missing", "sameTarget": "flag-drift", "otherTarget": "verified-copy", "code": "ROUTE_UNAVAILABLE"}
+  },
+  {
+   "name": "404-bucket-on-write",
+   "input": {"status": 404, "code": "NoSuchBucket"},
+   "expected": {"class": "invalid", "sameTarget": "stop", "otherTarget": "no", "code": "PROVIDER_REJECTED"}
+  },
+  {
+   "name": "501",
+   "input": {"status": 501, "code": "NotImplemented"},
+   "expected": {"class": "invalid", "sameTarget": "stop", "otherTarget": "no", "code": "UNSUPPORTED"}
+  },
+  {
+   "name": "501-no-body",
+   "input": {"status": 501},
+   "expected": {"class": "invalid", "sameTarget": "stop", "otherTarget": "no", "code": "UNSUPPORTED"}
+  },
+  {
+   "name": "200-with-not-implemented-document",
+   "input": {"status": 200, "code": "NotImplemented"},
+   "expected": {"class": "invalid", "sameTarget": "stop", "otherTarget": "no", "code": "UNSUPPORTED"}
+  },
+  {
+   "name": "400-bad-digest",
+   "input": {"status": 400, "code": "BadDigest"},
+   "expected": {"class": "integrity", "sameTarget": "cleanup-then-retry-if-replayable", "otherTarget": "verified-copy", "code": "INTEGRITY"}
+  },
+  {
+   "name": "400-minio-checksum",
+   "input": {"status": 400, "code": "XAmzContentChecksumMismatch"},
+   "expected": {"class": "integrity", "sameTarget": "cleanup-then-retry-if-replayable", "otherTarget": "verified-copy", "code": "INTEGRITY"}
+  },
+  {
+   "name": "size-differs",
+   "input": {"mismatch": "size"},
+   "expected": {"class": "integrity", "sameTarget": "cleanup-then-retry-if-replayable", "otherTarget": "verified-copy", "code": "INTEGRITY"}
+  },
+  {
+   "name": "checksum-differs",
+   "input": {"mismatch": "checksum"},
+   "expected": {"class": "integrity", "sameTarget": "cleanup-then-retry-if-replayable", "otherTarget": "verified-copy", "code": "INTEGRITY"}
+  },
+  {
+   "name": "caller-checksum-wrong",
+   "input": {"mismatch": "checksum", "callerChecksumWrong": true},
+   "expected": {"class": "integrity", "sameTarget": "stop", "otherTarget": "no", "code": "INTEGRITY"}
+  }
+ ]
+}

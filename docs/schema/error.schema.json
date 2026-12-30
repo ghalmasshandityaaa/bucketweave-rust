@@ -1,0 +1,287 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "urn:bucketweave:v1:error",
+ "title": "Error",
+ "description": "The portable form of a failure. It never holds credentials, URLs or values that were passed in.",
+ "type": "object",
+ "properties": {
+  "code": {
+   "enum": [
+    "ACCESS_DENIED",
+    "CATALOG_UNAVAILABLE",
+    "CLOSED",
+    "CONFIG_CONFLICT",
+    "CONFLICT",
+    "CONTENT_CHECK_FAILED",
+    "CONTENT_REJECTED",
+    "EXPIRED",
+    "IDEMPOTENCY_MISMATCH",
+    "INTEGRITY",
+    "INVALID_ARGUMENT",
+    "INVALID_CONFIG",
+    "INVALID_CURSOR",
+    "INVALID_RANGE",
+    "IN_PROGRESS",
+    "KEY_UNAVAILABLE",
+    "LENGTH_REQUIRED",
+    "NOT_FOUND",
+    "NOT_MODIFIED",
+    "NOT_UPLOADED",
+    "NO_ELIGIBLE_PROVIDER",
+    "PARTIAL_READ",
+    "POLICY_CONFLICT",
+    "PROVIDER_AUTH",
+    "PROVIDER_QUOTA",
+    "PROVIDER_REJECTED",
+    "PROVIDER_UNAVAILABLE",
+    "REPLAY_REQUIRED",
+    "RETENTION",
+    "ROUTE_UNAVAILABLE",
+    "SCHEMA",
+    "THROTTLED",
+    "TIMEOUT",
+    "UNCERTAIN",
+    "UNSUPPORTED"
+   ]
+  },
+  "message": {
+   "type": "string"
+  },
+  "retryable": {
+   "type": "boolean"
+  },
+  "uncertain": {
+   "type": "boolean"
+  },
+  "retryAfterMs": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "operationId": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{32}$"
+  },
+  "providerId": {
+   "type": "string",
+   "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$"
+  },
+  "reasons": {
+   "type": "object",
+   "description": "Provider id to the reason it was not used",
+   "additionalProperties": {
+    "enum": [
+     "DISABLED",
+     "READ_ONLY",
+     "CORDONED",
+     "NOT_ALLOWED",
+     "UNSUPPORTED_CAPABILITY",
+     "OBJECT_TOO_LARGE",
+     "UNHEALTHY",
+     "THROTTLED",
+     "SUSPENDED",
+     "UNKNOWN_LIMIT",
+     "INSUFFICIENT_STORAGE",
+     "BUDGET_EXHAUSTED",
+     "RANKED_LOWER",
+     "NO_INDEPENDENT_SET"
+    ]
+   }
+  },
+  "cause": {
+   "enum": [
+    "connect",
+    "throttled",
+    "transient",
+    "quota",
+    "auth",
+    "invalid",
+    "missing",
+    "integrity"
+   ]
+  },
+  "bytesDelivered": {
+   "type": "string",
+   "pattern": "^(0|[1-9][0-9]*)$"
+  }
+ },
+ "required": [
+  "code",
+  "message",
+  "retryable",
+  "uncertain"
+ ],
+ "additionalProperties": true,
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "code": {
+      "const": "CATALOG_UNAVAILABLE"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "retryable": {
+      "const": true
+     },
+     "uncertain": {
+      "const": false
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "code": {
+      "const": "CONTENT_CHECK_FAILED"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "retryable": {
+      "const": true
+     },
+     "uncertain": {
+      "const": false
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "code": {
+      "const": "IN_PROGRESS"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "retryable": {
+      "const": true
+     },
+     "uncertain": {
+      "const": false
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "code": {
+      "const": "NOT_UPLOADED"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "retryable": {
+      "const": true
+     },
+     "uncertain": {
+      "const": false
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "code": {
+      "const": "PARTIAL_READ"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "retryable": {
+      "const": true
+     },
+     "uncertain": {
+      "const": false
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "code": {
+      "const": "PROVIDER_UNAVAILABLE"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "retryable": {
+      "const": true
+     },
+     "uncertain": {
+      "const": false
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "code": {
+      "const": "THROTTLED"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "retryable": {
+      "const": true
+     },
+     "uncertain": {
+      "const": false
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "code": {
+      "const": "TIMEOUT"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "retryable": {
+      "const": true
+     },
+     "uncertain": {
+      "const": false
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "code": {
+      "const": "UNCERTAIN"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "retryable": {
+      "const": false
+     },
+     "uncertain": {
+      "const": true
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,42 @@
+{
+ "contractVersion": 1,
+ "name": "retry-delays",
+ "description": "Sections 5.1, 9 and 10. `u` is the value the injected random source returns, in [0, 1). `attempt` counts from 0.",
+ "cases": [
+  {"name": "first-lowest", "input": {"kind": "upstream", "attempt": 0, "u": 0.0}, "expected": {"delayMs": 0}},
+  {"name": "first-middle", "input": {"kind": "upstream", "attempt": 0, "u": 0.5}, "expected": {"delayMs": 50}},
+  {"name": "first-highest", "input": {"kind": "upstream", "attempt": 0, "u": 0.9990234375}, "expected": {"delayMs": 100}},
+  {"name": "second", "input": {"kind": "upstream", "attempt": 1, "u": 0.75}, "expected": {"delayMs": 150}},
+  {"name": "fifth-below-the-cap", "input": {"kind": "upstream", "attempt": 4, "u": 0.25}, "expected": {"delayMs": 400}},
+  {"name": "sixth-capped", "input": {"kind": "upstream", "attempt": 5, "u": 0.5}, "expected": {"delayMs": 1000}},
+  {"name": "far-capped", "input": {"kind": "upstream", "attempt": 62, "u": 0.9990234375}, "expected": {"delayMs": 1999}},
+  {
+   "name": "retry-after-longer",
+   "input": {"kind": "upstream", "attempt": 0, "u": 0.5, "retryAfterMs": 1500, "remainingMs": 60000},
+   "expected": {"delayMs": 1500}
+  },
+  {
+   "name": "retry-after-shorter",
+   "input": {"kind": "upstream", "attempt": 3, "u": 0.75, "retryAfterMs": 100, "remainingMs": 60000},
+   "expected": {"delayMs": 600}
+  },
+  {
+   "name": "retry-after-equals-remaining",
+   "input": {"kind": "upstream", "attempt": 0, "u": 0.0, "retryAfterMs": 5000, "remainingMs": 5000},
+   "expected": {"delayMs": 5000}
+  },
+  {
+   "name": "retry-after-over-the-deadline",
+   "input": {"kind": "upstream", "attempt": 0, "u": 0.0, "retryAfterMs": 5001, "remainingMs": 5000},
+   "expected": {"error": "THROTTLED", "retryAfterMs": 5001}
+  },
+  {"name": "catalog-first", "input": {"kind": "catalog", "attempt": 0, "u": 0.5}, "expected": {"delayMs": 5}},
+  {"name": "catalog-fifth", "input": {"kind": "catalog", "attempt": 4, "u": 0.5}, "expected": {"delayMs": 80}},
+  {"name": "catalog-capped", "input": {"kind": "catalog", "attempt": 5, "u": 0.5}, "expected": {"delayMs": 100}},
+  {"name": "cleanup-first", "input": {"kind": "cleanup", "attempt": 0}, "expected": {"delayMs": 30000}},
+  {"name": "cleanup-second", "input": {"kind": "cleanup", "attempt": 1}, "expected": {"delayMs": 60000}},
+  {"name": "cleanup-seventh", "input": {"kind": "cleanup", "attempt": 6}, "expected": {"delayMs": 1920000}},
+  {"name": "cleanup-capped", "input": {"kind": "cleanup", "attempt": 7}, "expected": {"delayMs": 3600000}},
+  {"name": "cleanup-far", "input": {"kind": "cleanup", "attempt": 100}, "expected": {"delayMs": 3600000}}
+ ]
+}

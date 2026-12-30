@@ -1,0 +1,672 @@
+{
+ "contractVersion": 1,
+ "name": "charges",
+ "description": "Section 4, charges reserved per target and the `transfers.charges` text. `mode` copy-source is the source side of a streamed copy.",
+ "cases": [
+  {
+   "name": "stream-without-limits",
+   "input": {
+    "now": 1798372800000,
+    "targets": [
+     {
+      "group": "g1",
+      "mode": "stream",
+      "size": "1000",
+      "operations": {
+       "put": "class_a",
+       "copy": "class_a",
+       "list": "class_a",
+       "multipart_begin": "class_a",
+       "multipart_part": "class_a",
+       "multipart_complete": "class_a",
+       "get": "class_b",
+       "head": "class_b"
+      },
+      "limits": []
+     }
+    ]
+   },
+   "expected": {
+    "charges": [{"scope": "g1", "metric": "bytes", "window": "", "amount": "1000"}, {"scope": "g1", "metric": "objects", "window": "", "amount": "1"}],
+    "text": "[{\"amount\":\"1000\",\"metric\":\"bytes\",\"scope\":\"g1\",\"window\":\"\"},{\"amount\":\"1\",\"metric\":\"objects\",\"scope\":\"g1\",\"window\":\"\"}]"
+   }
+  },
+  {
+   "name": "stream-with-class-limits",
+   "input": {
+    "now": 1798372800000,
+    "targets": [
+     {
+      "group": "g1",
+      "mode": "stream",
+      "size": "1000",
+      "operations": {
+       "put": "class_a",
+       "copy": "class_a",
+       "list": "class_a",
+       "multipart_begin": "class_a",
+       "multipart_part": "class_a",
+       "multipart_complete": "class_a",
+       "get": "class_b",
+       "head": "class_b"
+      },
+      "limits": [{"metric": "class_a", "window": "month", "max": "1000000"}, {"metric": "class_b", "window": "month", "max": "10000000"}]
+     }
+    ]
+   },
+   "expected": {
+    "charges": [
+     {"scope": "g1", "metric": "bytes", "window": "", "amount": "1000"},
+     {"scope": "g1", "metric": "class_a", "window": "m:2026-12", "amount": "2"},
+     {"scope": "g1", "metric": "class_b", "window": "m:2026-12", "amount": "1"},
+     {"scope": "g1", "metric": "objects", "window": "", "amount": "1"}
+    ],
+    "text": "[{\"amount\":\"1000\",\"metric\":\"bytes\",\"scope\":\"g1\",\"window\":\"\"},{\"amount\":\"2\",\"metric\":\"class_a\",\"scope\":\"g1\",\"window\":\"m:2026-12\"},{\"amount\":\"1\",\"metric\":\"class_b\",\"scope\":\"g1\",\"window\":\"m:2026-12\"},{\"amount\":\"1\",\"metric\":\"objects\",\"scope\":\"g1\",\"window\":\"\"}]"
+   }
+  },
+  {
+   "name": "stream-with-every-limit",
+   "input": {
+    "now": 1798372800000,
+    "targets": [
+     {
+      "group": "g1",
+      "mode": "stream",
+      "size": "1000",
+      "operations": {
+       "put": "class_a",
+       "copy": "class_a",
+       "list": "class_a",
+       "multipart_begin": "class_a",
+       "multipart_part": "class_a",
+       "multipart_complete": "class_a",
+       "get": "class_b",
+       "head": "class_b"
+      },
+      "limits": [
+       {"metric": "class_a", "window": "month", "max": "1000000"},
+       {"metric": "class_b", "window": "month", "max": "10000000"},
+       {"metric": "requests", "window": "day", "max": "1000"},
+       {"metric": "ingress", "window": "month", "max": "1000000000000"},
+       {"metric": "egress", "window": "month", "max": "1000000000000"}
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "charges": [
+     {"scope": "g1", "metric": "bytes", "window": "", "amount": "1000"},
+     {"scope": "g1", "metric": "class_a", "window": "m:2026-12", "amount": "2"},
+     {"scope": "g1", "metric": "class_b", "window": "m:2026-12", "amount": "1"},
+     {"scope": "g1", "metric": "ingress", "window": "m:2026-12", "amount": "1000"},
+     {"scope": "g1", "metric": "objects", "window": "", "amount": "1"},
+     {"scope": "g1", "metric": "requests", "window": "d:2026-12-27", "amount": "3"}
+    ],
+    "text": "[{\"amount\":\"1000\",\"metric\":\"bytes\",\"scope\":\"g1\",\"window\":\"\"},{\"amount\":\"2\",\"metric\":\"class_a\",\"scope\":\"g1\",\"window\":\"m:2026-12\"},{\"amount\":\"1\",\"metric\":\"class_b\",\"scope\":\"g1\",\"window\":\"m:2026-12\"},{\"amount\":\"1000\",\"metric\":\"ingress\",\"scope\":\"g1\",\"window\":\"m:2026-12\"},{\"amount\":\"1\",\"metric\":\"objects\",\"scope\":\"g1\",\"window\":\"\"},{\"amount\":\"3\",\"metric\":\"requests\",\"scope\":\"g1\",\"window\":\"d:2026-12-27\"}]"
+   }
+  },
+  {
+   "name": "direct-counts-staging-and-final",
+   "input": {
+    "now": 1798372800000,
+    "targets": [
+     {
+      "group": "g1",
+      "mode": "direct",
+      "size": "31457280",
+      "operations": {
+       "put": "class_a",
+       "copy": "class_a",
+       "list": "class_a",
+       "multipart_begin": "class_a",
+       "multipart_part": "class_a",
+       "multipart_complete": "class_a",
+       "get": "class_b",
+       "head": "class_b"
+      },
+      "limits": [
+       {"metric": "class_a", "window": "month", "max": "1000000"},
+       {"metric": "class_b", "window": "month", "max": "10000000"},
+       {"metric": "requests", "window": "day", "max": "1000"},
+       {"metric": "ingress", "window": "month", "max": "1000000000000"},
+       {"metric": "egress", "window": "month", "max": "1000000000000"}
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "charges": [
+     {"scope": "g1", "metric": "bytes", "window": "", "amount": "62914560"},
+     {"scope": "g1", "metric": "class_a", "window": "m:2026-12", "amount": "2"},
+     {"scope": "g1", "metric": "class_b", "window": "m:2026-12", "amount": "2"},
+     {"scope": "g1", "metric": "ingress", "window": "m:2026-12", "amount": "31457280"},
+     {"scope": "g1", "metric": "objects", "window": "", "amount": "2"},
+     {"scope": "g1", "metric": "requests", "window": "d:2026-12-27", "amount": "4"}
+    ],
+    "text": "[{\"amount\":\"62914560\",\"metric\":\"bytes\",\"scope\":\"g1\",\"window\":\"\"},{\"amount\":\"2\",\"metric\":\"class_a\",\"scope\":\"g1\",\"window\":\"m:2026-12\"},{\"amount\":\"2\",\"metric\":\"class_b\",\"scope\":\"g1\",\"window\":\"m:2026-12\"},{\"amount\":\"31457280\",\"metric\":\"ingress\",\"scope\":\"g1\",\"window\":\"m:2026-12\"},{\"amount\":\"2\",\"metric\":\"objects\",\"scope\":\"g1\",\"window\":\"\"},{\"amount\":\"4\",\"metric\":\"requests\",\"scope\":\"g1\",\"window\":\"d:2026-12-27\"}]"
+   }
+  },
+  {
+   "name": "multipart-rounds-parts-up",
+   "input": {
+    "now": 1798372800000,
+    "targets": [
+     {
+      "group": "g1",
+      "mode": "multipart",
+      "size": "11534336",
+      "operations": {
+       "put": "class_a",
+       "copy": "class_a",
+       "list": "class_a",
+       "multipart_begin": "class_a",
+       "multipart_part": "class_a",
+       "multipart_complete": "class_a",
+       "get": "class_b",
+       "head": "class_b"
+      },
+      "limits": [
+       {"metric": "class_a", "window": "month", "max": "1000000"},
+       {"metric": "class_b", "window": "month", "max": "10000000"},
+       {"metric": "requests", "window": "day", "max": "1000"},
+       {"metric": "ingress", "window": "month", "max": "1000000000000"},
+       {"metric": "egress", "window": "month", "max": "1000000000000"}
+      ],
+      "partSize": "5242880"
+     }
+    ]
+   },
+   "expected": {
+    "charges": [
+     {"scope": "g1", "metric": "bytes", "window": "", "amount": "11534336"},
+     {"scope": "g1", "metric": "class_a", "window": "m:2026-12", "amount": "5"},
+     {"scope": "g1", "metric": "class_b", "window": "m:2026-12", "amount": "1"},
+     {"scope": "g1", "metric": "ingress", "window": "m:2026-12", "amount": "11534336"},
+     {"scope": "g1", "metric": "objects", "window": "", "amount": "1"},
+     {"scope": "g1", "metric": "requests", "window": "d:2026-12-27", "amount": "6"}
+    ],
+    "text": "[{\"amount\":\"11534336\",\"metric\":\"bytes\",\"scope\":\"g1\",\"window\":\"\"},{\"amount\":\"5\",\"metric\":\"class_a\",\"scope\":\"g1\",\"window\":\"m:2026-12\"},{\"amount\":\"1\",\"metric\":\"class_b\",\"scope\":\"g1\",\"window\":\"m:2026-12\"},{\"amount\":\"11534336\",\"metric\":\"ingress\",\"scope\":\"g1\",\"window\":\"m:2026-12\"},{\"amount\":\"1\",\"metric\":\"objects\",\"scope\":\"g1\",\"window\":\"\"},{\"amount\":\"6\",\"metric\":\"requests\",\"scope\":\"g1\",\"window\":\"d:2026-12-27\"}]"
+   }
+  },
+  {
+   "name": "multipart-exact-parts",
+   "input": {
+    "now": 1798372800000,
+    "targets": [
+     {
+      "group": "g1",
+      "mode": "multipart",
+      "size": "10485760",
+      "operations": {
+       "put": "class_a",
+       "copy": "class_a",
+       "list": "class_a",
+       "multipart_begin": "class_a",
+       "multipart_part": "class_a",
+       "multipart_complete": "class_a",
+       "get": "class_b",
+       "head": "class_b"
+      },
+      "limits": [{"metric": "class_a", "window": "month", "max": "1000000"}, {"metric": "class_b", "window": "month", "max": "10000000"}],
+      "partSize": "5242880"
+     }
+    ]
+   },
+   "expected": {
+    "charges": [
+     {"scope": "g1", "metric": "bytes", "window": "", "amount": "10485760"},
+     {"scope": "g1", "metric": "class_a", "window": "m:2026-12", "amount": "4"},
+     {"scope": "g1", "metric": "class_b", "window": "m:2026-12", "amount": "1"},
+     {"scope": "g1", "metric": "objects", "window": "", "amount": "1"}
+    ],
+    "text": "[{\"amount\":\"10485760\",\"metric\":\"bytes\",\"scope\":\"g1\",\"window\":\"\"},{\"amount\":\"4\",\"metric\":\"class_a\",\"scope\":\"g1\",\"window\":\"m:2026-12\"},{\"amount\":\"1\",\"metric\":\"class_b\",\"scope\":\"g1\",\"window\":\"m:2026-12\"},{\"amount\":\"1\",\"metric\":\"objects\",\"scope\":\"g1\",\"window\":\"\"}]"
+   }
+  },
+  {
+   "name": "multipart-empty-object-has-one-part",
+   "input": {
+    "now": 1798372800000,
+    "targets": [
+     {
+      "group": "g1",
+      "mode": "multipart",
+      "size": "0",
+      "operations": {
+       "put": "class_a",
+       "copy": "class_a",
+       "list": "class_a",
+       "multipart_begin": "class_a",
+       "multipart_part": "class_a",
+       "multipart_complete": "class_a",
+       "get": "class_b",
+       "head": "class_b"
+      },
+      "limits": [{"metric": "class_a", "window": "month", "max": "1000000"}, {"metric": "class_b", "window": "month", "max": "10000000"}],
+      "partSize": "5242880"
+     }
+    ]
+   },
+   "expected": {
+    "charges": [
+     {"scope": "g1", "metric": "class_a", "window": "m:2026-12", "amount": "3"},
+     {"scope": "g1", "metric": "class_b", "window": "m:2026-12", "amount": "1"},
+     {"scope": "g1", "metric": "objects", "window": "", "amount": "1"}
+    ],
+    "text": "[{\"amount\":\"3\",\"metric\":\"class_a\",\"scope\":\"g1\",\"window\":\"m:2026-12\"},{\"amount\":\"1\",\"metric\":\"class_b\",\"scope\":\"g1\",\"window\":\"m:2026-12\"},{\"amount\":\"1\",\"metric\":\"objects\",\"scope\":\"g1\",\"window\":\"\"}]"
+   }
+  },
+  {
+   "name": "empty-object-has-no-bytes-row",
+   "input": {
+    "now": 1798372800000,
+    "targets": [
+     {
+      "group": "g1",
+      "mode": "stream",
+      "size": "0",
+      "operations": {
+       "put": "class_a",
+       "copy": "class_a",
+       "list": "class_a",
+       "multipart_begin": "class_a",
+       "multipart_part": "class_a",
+       "multipart_complete": "class_a",
+       "get": "class_b",
+       "head": "class_b"
+      },
+      "limits": [{"metric": "class_a", "window": "month", "max": "1000000"}, {"metric": "class_b", "window": "month", "max": "10000000"}]
+     }
+    ]
+   },
+   "expected": {
+    "charges": [
+     {"scope": "g1", "metric": "class_a", "window": "m:2026-12", "amount": "2"},
+     {"scope": "g1", "metric": "class_b", "window": "m:2026-12", "amount": "1"},
+     {"scope": "g1", "metric": "objects", "window": "", "amount": "1"}
+    ],
+    "text": "[{\"amount\":\"2\",\"metric\":\"class_a\",\"scope\":\"g1\",\"window\":\"m:2026-12\"},{\"amount\":\"1\",\"metric\":\"class_b\",\"scope\":\"g1\",\"window\":\"m:2026-12\"},{\"amount\":\"1\",\"metric\":\"objects\",\"scope\":\"g1\",\"window\":\"\"}]"
+   }
+  },
+  {
+   "name": "native-copy",
+   "input": {
+    "now": 1798372800000,
+    "targets": [
+     {
+      "group": "g1",
+      "mode": "native-copy",
+      "size": "1000",
+      "operations": {
+       "put": "class_a",
+       "copy": "class_a",
+       "list": "class_a",
+       "multipart_begin": "class_a",
+       "multipart_part": "class_a",
+       "multipart_complete": "class_a",
+       "get": "class_b",
+       "head": "class_b"
+      },
+      "limits": [
+       {"metric": "class_a", "window": "month", "max": "1000000"},
+       {"metric": "class_b", "window": "month", "max": "10000000"},
+       {"metric": "requests", "window": "day", "max": "1000"},
+       {"metric": "ingress", "window": "month", "max": "1000000000000"},
+       {"metric": "egress", "window": "month", "max": "1000000000000"}
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "charges": [
+     {"scope": "g1", "metric": "bytes", "window": "", "amount": "1000"},
+     {"scope": "g1", "metric": "class_a", "window": "m:2026-12", "amount": "1"},
+     {"scope": "g1", "metric": "class_b", "window": "m:2026-12", "amount": "1"},
+     {"scope": "g1", "metric": "objects", "window": "", "amount": "1"},
+     {"scope": "g1", "metric": "requests", "window": "d:2026-12-27", "amount": "2"}
+    ],
+    "text": "[{\"amount\":\"1000\",\"metric\":\"bytes\",\"scope\":\"g1\",\"window\":\"\"},{\"amount\":\"1\",\"metric\":\"class_a\",\"scope\":\"g1\",\"window\":\"m:2026-12\"},{\"amount\":\"1\",\"metric\":\"class_b\",\"scope\":\"g1\",\"window\":\"m:2026-12\"},{\"amount\":\"1\",\"metric\":\"objects\",\"scope\":\"g1\",\"window\":\"\"},{\"amount\":\"2\",\"metric\":\"requests\",\"scope\":\"g1\",\"window\":\"d:2026-12-27\"}]"
+   }
+  },
+  {
+   "name": "streamed-copy-two-groups",
+   "input": {
+    "now": 1798372800000,
+    "targets": [
+     {
+      "group": "g1",
+      "mode": "streamed-copy",
+      "size": "1000",
+      "operations": {
+       "put": "class_a",
+       "copy": "class_a",
+       "list": "class_a",
+       "multipart_begin": "class_a",
+       "multipart_part": "class_a",
+       "multipart_complete": "class_a",
+       "get": "class_b",
+       "head": "class_b"
+      },
+      "limits": [
+       {"metric": "class_a", "window": "month", "max": "1000000"},
+       {"metric": "class_b", "window": "month", "max": "10000000"},
+       {"metric": "requests", "window": "day", "max": "1000"},
+       {"metric": "ingress", "window": "month", "max": "1000000000000"},
+       {"metric": "egress", "window": "month", "max": "1000000000000"}
+      ]
+     },
+     {
+      "group": "g2",
+      "mode": "copy-source",
+      "size": "1000",
+      "operations": {
+       "put": "class_a",
+       "copy": "class_a",
+       "list": "class_a",
+       "multipart_begin": "class_a",
+       "multipart_part": "class_a",
+       "multipart_complete": "class_a",
+       "get": "class_b",
+       "head": "class_b"
+      },
+      "limits": [
+       {"metric": "class_a", "window": "month", "max": "1000000"},
+       {"metric": "class_b", "window": "month", "max": "10000000"},
+       {"metric": "requests", "window": "day", "max": "1000"},
+       {"metric": "ingress", "window": "month", "max": "1000000000000"},
+       {"metric": "egress", "window": "month", "max": "1000000000000"}
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "charges": [
+     {"scope": "g1", "metric": "bytes", "window": "", "amount": "1000"},
+     {"scope": "g1", "metric": "class_a", "window": "m:2026-12", "amount": "2"},
+     {"scope": "g1", "metric": "class_b", "window": "m:2026-12", "amount": "1"},
+     {"scope": "g1", "metric": "ingress", "window": "m:2026-12", "amount": "1000"},
+     {"scope": "g1", "metric": "objects", "window": "", "amount": "1"},
+     {"scope": "g1", "metric": "requests", "window": "d:2026-12-27", "amount": "3"},
+     {"scope": "g2", "metric": "class_b", "window": "m:2026-12", "amount": "1"},
+     {"scope": "g2", "metric": "egress", "window": "m:2026-12", "amount": "1000"},
+     {"scope": "g2", "metric": "requests", "window": "d:2026-12-27", "amount": "1"}
+    ],
+    "text": "[{\"amount\":\"1000\",\"metric\":\"bytes\",\"scope\":\"g1\",\"window\":\"\"},{\"amount\":\"2\",\"metric\":\"class_a\",\"scope\":\"g1\",\"window\":\"m:2026-12\"},{\"amount\":\"1\",\"metric\":\"class_b\",\"scope\":\"g1\",\"window\":\"m:2026-12\"},{\"amount\":\"1000\",\"metric\":\"ingress\",\"scope\":\"g1\",\"window\":\"m:2026-12\"},{\"amount\":\"1\",\"metric\":\"objects\",\"scope\":\"g1\",\"window\":\"\"},{\"amount\":\"3\",\"metric\":\"requests\",\"scope\":\"g1\",\"window\":\"d:2026-12-27\"},{\"amount\":\"1\",\"metric\":\"class_b\",\"scope\":\"g2\",\"window\":\"m:2026-12\"},{\"amount\":\"1000\",\"metric\":\"egress\",\"scope\":\"g2\",\"window\":\"m:2026-12\"},{\"amount\":\"1\",\"metric\":\"requests\",\"scope\":\"g2\",\"window\":\"d:2026-12-27\"}]"
+   }
+  },
+  {
+   "name": "streamed-copy-one-group-adds-up",
+   "input": {
+    "now": 1798372800000,
+    "targets": [
+     {
+      "group": "g1",
+      "mode": "streamed-copy",
+      "size": "1000",
+      "operations": {
+       "put": "class_a",
+       "copy": "class_a",
+       "list": "class_a",
+       "multipart_begin": "class_a",
+       "multipart_part": "class_a",
+       "multipart_complete": "class_a",
+       "get": "class_b",
+       "head": "class_b"
+      },
+      "limits": [
+       {"metric": "class_a", "window": "month", "max": "1000000"},
+       {"metric": "class_b", "window": "month", "max": "10000000"},
+       {"metric": "requests", "window": "day", "max": "1000"},
+       {"metric": "ingress", "window": "month", "max": "1000000000000"},
+       {"metric": "egress", "window": "month", "max": "1000000000000"}
+      ]
+     },
+     {
+      "group": "g1",
+      "mode": "copy-source",
+      "size": "1000",
+      "operations": {
+       "put": "class_a",
+       "copy": "class_a",
+       "list": "class_a",
+       "multipart_begin": "class_a",
+       "multipart_part": "class_a",
+       "multipart_complete": "class_a",
+       "get": "class_b",
+       "head": "class_b"
+      },
+      "limits": [
+       {"metric": "class_a", "window": "month", "max": "1000000"},
+       {"metric": "class_b", "window": "month", "max": "10000000"},
+       {"metric": "requests", "window": "day", "max": "1000"},
+       {"metric": "ingress", "window": "month", "max": "1000000000000"},
+       {"metric": "egress", "window": "month", "max": "1000000000000"}
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "charges": [
+     {"scope": "g1", "metric": "bytes", "window": "", "amount": "1000"},
+     {"scope": "g1", "metric": "class_a", "window": "m:2026-12", "amount": "2"},
+     {"scope": "g1", "metric": "class_b", "window": "m:2026-12", "amount": "2"},
+     {"scope": "g1", "metric": "egress", "window": "m:2026-12", "amount": "1000"},
+     {"scope": "g1", "metric": "ingress", "window": "m:2026-12", "amount": "1000"},
+     {"scope": "g1", "metric": "objects", "window": "", "amount": "1"},
+     {"scope": "g1", "metric": "requests", "window": "d:2026-12-27", "amount": "4"}
+    ],
+    "text": "[{\"amount\":\"1000\",\"metric\":\"bytes\",\"scope\":\"g1\",\"window\":\"\"},{\"amount\":\"2\",\"metric\":\"class_a\",\"scope\":\"g1\",\"window\":\"m:2026-12\"},{\"amount\":\"2\",\"metric\":\"class_b\",\"scope\":\"g1\",\"window\":\"m:2026-12\"},{\"amount\":\"1000\",\"metric\":\"egress\",\"scope\":\"g1\",\"window\":\"m:2026-12\"},{\"amount\":\"1000\",\"metric\":\"ingress\",\"scope\":\"g1\",\"window\":\"m:2026-12\"},{\"amount\":\"1\",\"metric\":\"objects\",\"scope\":\"g1\",\"window\":\"\"},{\"amount\":\"4\",\"metric\":\"requests\",\"scope\":\"g1\",\"window\":\"d:2026-12-27\"}]"
+   }
+  },
+  {
+   "name": "day-and-rolling-share-one-row",
+   "input": {
+    "now": 1798372800000,
+    "targets": [
+     {
+      "group": "g1",
+      "mode": "stream",
+      "size": "1000",
+      "operations": {
+       "put": "class_a",
+       "copy": "class_a",
+       "list": "class_a",
+       "multipart_begin": "class_a",
+       "multipart_part": "class_a",
+       "multipart_complete": "class_a",
+       "get": "class_b",
+       "head": "class_b"
+      },
+      "limits": [{"metric": "class_a", "window": "day", "max": "9"}, {"metric": "class_a", "window": "rolling:7", "max": "9"}]
+     }
+    ]
+   },
+   "expected": {
+    "charges": [
+     {"scope": "g1", "metric": "bytes", "window": "", "amount": "1000"},
+     {"scope": "g1", "metric": "class_a", "window": "d:2026-12-27", "amount": "2"},
+     {"scope": "g1", "metric": "objects", "window": "", "amount": "1"}
+    ],
+    "text": "[{\"amount\":\"1000\",\"metric\":\"bytes\",\"scope\":\"g1\",\"window\":\"\"},{\"amount\":\"2\",\"metric\":\"class_a\",\"scope\":\"g1\",\"window\":\"d:2026-12-27\"},{\"amount\":\"1\",\"metric\":\"objects\",\"scope\":\"g1\",\"window\":\"\"}]"
+   }
+  },
+  {
+   "name": "day-and-month-are-two-rows",
+   "input": {
+    "now": 1798372800000,
+    "targets": [
+     {
+      "group": "g1",
+      "mode": "stream",
+      "size": "1000",
+      "operations": {
+       "put": "class_a",
+       "copy": "class_a",
+       "list": "class_a",
+       "multipart_begin": "class_a",
+       "multipart_part": "class_a",
+       "multipart_complete": "class_a",
+       "get": "class_b",
+       "head": "class_b"
+      },
+      "limits": [{"metric": "class_a", "window": "day", "max": "9"}, {"metric": "class_a", "window": "month", "max": "9"}]
+     }
+    ]
+   },
+   "expected": {
+    "charges": [
+     {"scope": "g1", "metric": "bytes", "window": "", "amount": "1000"},
+     {"scope": "g1", "metric": "class_a", "window": "d:2026-12-27", "amount": "2"},
+     {"scope": "g1", "metric": "class_a", "window": "m:2026-12", "amount": "2"},
+     {"scope": "g1", "metric": "objects", "window": "", "amount": "1"}
+    ],
+    "text": "[{\"amount\":\"1000\",\"metric\":\"bytes\",\"scope\":\"g1\",\"window\":\"\"},{\"amount\":\"2\",\"metric\":\"class_a\",\"scope\":\"g1\",\"window\":\"d:2026-12-27\"},{\"amount\":\"2\",\"metric\":\"class_a\",\"scope\":\"g1\",\"window\":\"m:2026-12\"},{\"amount\":\"1\",\"metric\":\"objects\",\"scope\":\"g1\",\"window\":\"\"}]"
+   }
+  },
+  {
+   "name": "two-copies-in-one-group",
+   "input": {
+    "now": 1798372800000,
+    "targets": [
+     {
+      "group": "g1",
+      "mode": "stream",
+      "size": "1000",
+      "operations": {
+       "put": "class_a",
+       "copy": "class_a",
+       "list": "class_a",
+       "multipart_begin": "class_a",
+       "multipart_part": "class_a",
+       "multipart_complete": "class_a",
+       "get": "class_b",
+       "head": "class_b"
+      },
+      "limits": [{"metric": "class_a", "window": "month", "max": "1000000"}, {"metric": "class_b", "window": "month", "max": "10000000"}]
+     },
+     {
+      "group": "g1",
+      "mode": "stream",
+      "size": "1000",
+      "operations": {
+       "put": "class_a",
+       "copy": "class_a",
+       "list": "class_a",
+       "multipart_begin": "class_a",
+       "multipart_part": "class_a",
+       "multipart_complete": "class_a",
+       "get": "class_b",
+       "head": "class_b"
+      },
+      "limits": [{"metric": "class_a", "window": "month", "max": "1000000"}, {"metric": "class_b", "window": "month", "max": "10000000"}]
+     }
+    ]
+   },
+   "expected": {
+    "charges": [
+     {"scope": "g1", "metric": "bytes", "window": "", "amount": "2000"},
+     {"scope": "g1", "metric": "class_a", "window": "m:2026-12", "amount": "4"},
+     {"scope": "g1", "metric": "class_b", "window": "m:2026-12", "amount": "2"},
+     {"scope": "g1", "metric": "objects", "window": "", "amount": "2"}
+    ],
+    "text": "[{\"amount\":\"2000\",\"metric\":\"bytes\",\"scope\":\"g1\",\"window\":\"\"},{\"amount\":\"4\",\"metric\":\"class_a\",\"scope\":\"g1\",\"window\":\"m:2026-12\"},{\"amount\":\"2\",\"metric\":\"class_b\",\"scope\":\"g1\",\"window\":\"m:2026-12\"},{\"amount\":\"2\",\"metric\":\"objects\",\"scope\":\"g1\",\"window\":\"\"}]"
+   }
+  },
+  {
+   "name": "above-2-to-the-53",
+   "input": {
+    "now": 1798372800000,
+    "targets": [
+     {
+      "group": "g1",
+      "mode": "direct",
+      "size": "1125899906842623",
+      "operations": {
+       "put": "class_a",
+       "copy": "class_a",
+       "list": "class_a",
+       "multipart_begin": "class_a",
+       "multipart_part": "class_a",
+       "multipart_complete": "class_a",
+       "get": "class_b",
+       "head": "class_b"
+      },
+      "limits": [{"metric": "class_a", "window": "month", "max": "1000000"}, {"metric": "class_b", "window": "month", "max": "10000000"}]
+     },
+     {
+      "group": "g1",
+      "mode": "direct",
+      "size": "1125899906842623",
+      "operations": {
+       "put": "class_a",
+       "copy": "class_a",
+       "list": "class_a",
+       "multipart_begin": "class_a",
+       "multipart_part": "class_a",
+       "multipart_complete": "class_a",
+       "get": "class_b",
+       "head": "class_b"
+      },
+      "limits": [{"metric": "class_a", "window": "month", "max": "1000000"}, {"metric": "class_b", "window": "month", "max": "10000000"}]
+     },
+     {
+      "group": "g1",
+      "mode": "direct",
+      "size": "1125899906842623",
+      "operations": {
+       "put": "class_a",
+       "copy": "class_a",
+       "list": "class_a",
+       "multipart_begin": "class_a",
+       "multipart_part": "class_a",
+       "multipart_complete": "class_a",
+       "get": "class_b",
+       "head": "class_b"
+      },
+      "limits": [{"metric": "class_a", "window": "month", "max": "1000000"}, {"metric": "class_b", "window": "month", "max": "10000000"}]
+     },
+     {
+      "group": "g1",
+      "mode": "direct",
+      "size": "1125899906842623",
+      "operations": {
+       "put": "class_a",
+       "copy": "class_a",
+       "list": "class_a",
+       "multipart_begin": "class_a",
+       "multipart_part": "class_a",
+       "multipart_complete": "class_a",
+       "get": "class_b",
+       "head": "class_b"
+      },
+      "limits": [{"metric": "class_a", "window": "month", "max": "1000000"}, {"metric": "class_b", "window": "month", "max": "10000000"}]
+     },
+     {
+      "group": "g1",
+      "mode": "stream",
+      "size": "1125899906842623",
+      "operations": {
+       "put": "class_a",
+       "copy": "class_a",
+       "list": "class_a",
+       "multipart_begin": "class_a",
+       "multipart_part": "class_a",
+       "multipart_complete": "class_a",
+       "get": "class_b",
+       "head": "class_b"
+      },
+      "limits": [{"metric": "class_a", "window": "month", "max": "1000000"}, {"metric": "class_b", "window": "month", "max": "10000000"}]
+     }
+    ]
+   },
+   "expected": {
+    "charges": [
+     {"scope": "g1", "metric": "bytes", "window": "", "amount": "10133099161583607"},
+     {"scope": "g1", "metric": "class_a", "window": "m:2026-12", "amount": "10"},
+     {"scope": "g1", "metric": "class_b", "window": "m:2026-12", "amount": "9"},
+     {"scope": "g1", "metric": "objects", "window": "", "amount": "9"}
+    ],
+    "text": "[{\"amount\":\"10133099161583607\",\"metric\":\"bytes\",\"scope\":\"g1\",\"window\":\"\"},{\"amount\":\"10\",\"metric\":\"class_a\",\"scope\":\"g1\",\"window\":\"m:2026-12\"},{\"amount\":\"9\",\"metric\":\"class_b\",\"scope\":\"g1\",\"window\":\"m:2026-12\"},{\"amount\":\"9\",\"metric\":\"objects\",\"scope\":\"g1\",\"window\":\"\"}]"
+   }
+  }
+ ]
+}

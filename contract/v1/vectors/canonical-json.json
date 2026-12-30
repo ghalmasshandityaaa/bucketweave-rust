@@ -1,0 +1,73 @@
+{
+ "contractVersion": 1,
+ "name": "canonical-json",
+ "description": "Section 2, canonical JSON. `value` is any JSON value; `expected` is the exact text and its SHA-256. Keys sort by UTF-8 bytes, not by UTF-16 units.",
+ "cases": [
+  {
+   "name": "empty-object",
+   "input": {"value": {}},
+   "expected": {"text": "{}", "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"}
+  },
+  {
+   "name": "empty-array",
+   "input": {"value": []},
+   "expected": {"text": "[]", "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"}
+  },
+  {
+   "name": "integer",
+   "input": {"value": {"v": 1}},
+   "expected": {"text": "{\"v\":1}", "sha256": "afbf9d0f3560b0fd7795e81c42a0a79ee6b6fc67e064f77826aee642cad28d91"}
+  },
+  {
+   "name": "booleans",
+   "input": {"value": [true, false]},
+   "expected": {"text": "[true,false]", "sha256": "153c9dbcc7025ecd7e50ce6d83f1995233dfc636bc869098e3a8d84288fd938a"}
+  },
+  {
+   "name": "keys-sorted",
+   "input": {"value": {"b": "2", "a": "1", "A": "0", "aa": "3", "": "4"}},
+   "expected": {
+    "text": "{\"\":\"4\",\"A\":\"0\",\"a\":\"1\",\"aa\":\"3\",\"b\":\"2\"}",
+    "sha256": "ca031aa0fb0078eadf1958ab957d2e9a1e61a6b90d6361318177f90257181db3"
+   }
+  },
+  {
+   "name": "key-order-is-utf8-not-utf16",
+   "input": {"value": {"😀": "1", "～": "2", "z": "3"}},
+   "expected": {"text": "{\"z\":\"3\",\"～\":\"2\",\"😀\":\"1\"}", "sha256": "7cbe298ca110b50ed0b61ac67937b303883fa769ee5c4ab8048644a470fdde3a"}
+  },
+  {
+   "name": "short-escapes",
+   "input": {"value": "quote \" backslash \\ \b\f\n\r\t"},
+   "expected": {"text": "\"quote \\\" backslash \\\\ \\b\\f\\n\\r\\t\"", "sha256": "81d845fd44336c06a4d2c050f075f1a8b00d24065d13a3f7f92379cc26a422f1"}
+  },
+  {
+   "name": "other-control-characters",
+   "input": {"value": "\u0000\u0001\u001f"},
+   "expected": {"text": "\"\\u0000\\u0001\\u001f\"", "sha256": "842096a6d3fcd0968fe35809ea5810d33f7072b93743fc0f7b4ff484ae727d20"}
+  },
+  {
+   "name": "not-escaped",
+   "input": {"value": "/ <>&      é 漢 😀"},
+   "expected": {"text": "\"/ <>&      é 漢 😀\"", "sha256": "c9af50e4d2239e0b0681709d656ad458146ae428b9ce5548ba3deee0bc9f0aa2"}
+  },
+  {
+   "name": "nested",
+   "input": {"value": {"z": [{"y": "1", "x": ["2", {}]}], "a": {"c": "3", "b": "4"}}},
+   "expected": {
+    "text": "{\"a\":{\"b\":\"4\",\"c\":\"3\"},\"z\":[{\"x\":[\"2\",{}],\"y\":\"1\"}]}",
+    "sha256": "056215e6ddf84f94f65062ee66ff8bba1024ad9fe879cab8c4c322a6d9cb0ba8"
+   }
+  },
+  {
+   "name": "array-order-kept",
+   "input": {"value": ["b", "a", "c"]},
+   "expected": {"text": "[\"b\",\"a\",\"c\"]", "sha256": "f1d7b7b353ca5d84a3aff99495488a4625a5e948e877e04a3c1d5dc81a86f8f0"}
+  },
+  {
+   "name": "unnormalised-text-kept",
+   "input": {"value": {"é": "é", "é": "é"}},
+   "expected": {"text": "{\"é\":\"é\",\"é\":\"é\"}", "sha256": "2b8599359615227d4bffe298511d6d9520d9cf98c59adf9541e6e023e41ffe7b"}
+  }
+ ]
+}

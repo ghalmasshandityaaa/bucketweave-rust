@@ -1,0 +1,762 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "urn:bucketweave:v1:config",
+ "title": "Configuration of a client",
+ "description": "The fields of a client that can stand in a file, with the names of the contract. For checking such a file in an editor or in CI: no engine reads it. Your application maps it to the names of its language. Credentials, functions, TLS and keys are not part of it, because they come from the application. Rules between fields, such as distinct domains, are checked by validateConfig only.",
+ "type": "object",
+ "properties": {
+  "namespace": {
+   "type": "string",
+   "pattern": "^[a-z0-9][a-z0-9._-]{0,62}$"
+  },
+  "providers": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$",
+      "description": "Stored with every object. Never give it to another bucket"
+     },
+     "preset": {
+      "enum": [
+       "r2-standard",
+       "b2-payg",
+       "oci-always-free",
+       "oci-free-allowance",
+       "gcs-us-free",
+       "supabase-free",
+       "s3-compatible",
+       "aws-s3",
+       "wasabi",
+       "do-spaces",
+       "hetzner",
+       "scaleway",
+       "idrive-e2",
+       "ceph-rgw",
+       "seaweedfs",
+       "rustfs",
+       "minio"
+      ]
+     },
+     "driver": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$",
+      "description": "`s3`, `azblob`, `gcs`, `fs`, or one that the application registers"
+     },
+     "endpoint": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9+.-]*://[^?#@\\s]+$"
+     },
+     "region": {
+      "type": "string"
+     },
+     "accountId": {
+      "type": "string"
+     },
+     "bucket": {
+      "type": "string",
+      "pattern": "^(?!\\.{1,2}$)[^\\x00-\\x20\\x7f/]+(?!\\n)$",
+      "maxLength": 255
+     },
+     "managedPrefix": {
+      "type": "string",
+      "pattern": "^(?!.*//)(?!.*(^|/)\\.{1,2}(/|$))[A-Za-z0-9]([A-Za-z0-9._/-]{0,126}[A-Za-z0-9._-])?$",
+      "description": "Default `bw1`"
+     },
+     "pathStyle": {
+      "type": "boolean"
+     },
+     "mode": {
+      "enum": [
+       "active",
+       "read-only",
+       "cordoned",
+       "disabled"
+      ]
+     },
+     "priority": {
+      "type": "integer",
+      "description": "Lower goes first. Default: the position in the list"
+     },
+     "weight": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+     },
+     "billingGroup": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$",
+      "description": "Providers that share one allowance. Default: the id"
+     },
+     "domain": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$",
+      "description": "Providers that can fail together. Default: the id"
+     },
+     "limits": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "metric": {
+         "enum": [
+          "bytes",
+          "objects",
+          "class_a",
+          "class_b",
+          "class_c",
+          "class_d",
+          "requests",
+          "ingress",
+          "egress"
+         ]
+        },
+        "window": {
+         "type": "string",
+         "pattern": "^(none|month|day|cycle:([1-9]|1[0-9]|2[0-8])|rolling:([1-9]|[1-8][0-9]|90))$"
+        },
+        "max": {
+         "description": "At most 2^62; as a decimal string when it can pass 2^53",
+         "anyOf": [
+          {
+           "type": "integer",
+           "minimum": 0,
+           "maximum": 4611686018427387904
+          },
+          {
+           "type": "string",
+           "pattern": "^(0|[1-9][0-9]{0,17}|4611686018427387904|[1-3][0-9]{18}|4[0-5][0-9]{17}|46[0-0][0-9]{16}|461[0-0][0-9]{15}|4611[0-5][0-9]{14}|46116[0-7][0-9]{13}|461168[0-5][0-9]{12}|46116860[0-0][0-9]{10}|461168601[0-7][0-9]{9}|4611686018[0-3][0-9]{8}|46116860184[0-1][0-9]{7}|461168601842[0-6][0-9]{6}|4611686018427[0-2][0-9]{5}|46116860184273[0-7][0-9]{4}|461168601842738[0-6][0-9]{3}|4611686018427387[0-8][0-9]{2}|461168601842738790[0-3][0-9]{0})$"
+          }
+         ]
+        },
+        "warnPercent": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 100
+        }
+       },
+       "required": [
+        "metric",
+        "window",
+        "max"
+       ],
+       "additionalProperties": false,
+       "if": {
+        "properties": {
+         "metric": {
+          "enum": [
+           "bytes",
+           "objects"
+          ]
+         }
+        }
+       },
+       "then": {
+        "properties": {
+         "window": {
+          "const": "none"
+         }
+        }
+       }
+      },
+      "description": "Replaces the limits of the preset"
+     },
+     "externalUsage": {
+      "type": "object",
+      "properties": {
+       "bytes": {
+        "description": "At most 2^62; as a decimal string when it can pass 2^53",
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4611686018427387904
+         },
+         {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,17}|4611686018427387904|[1-3][0-9]{18}|4[0-5][0-9]{17}|46[0-0][0-9]{16}|461[0-0][0-9]{15}|4611[0-5][0-9]{14}|46116[0-7][0-9]{13}|461168[0-5][0-9]{12}|46116860[0-0][0-9]{10}|461168601[0-7][0-9]{9}|4611686018[0-3][0-9]{8}|46116860184[0-1][0-9]{7}|461168601842[0-6][0-9]{6}|4611686018427[0-2][0-9]{5}|46116860184273[0-7][0-9]{4}|461168601842738[0-6][0-9]{3}|4611686018427387[0-8][0-9]{2}|461168601842738790[0-3][0-9]{0})$"
+         }
+        ]
+       },
+       "objects": {
+        "description": "At most 2^62; as a decimal string when it can pass 2^53",
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4611686018427387904
+         },
+         {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,17}|4611686018427387904|[1-3][0-9]{18}|4[0-5][0-9]{17}|46[0-0][0-9]{16}|461[0-0][0-9]{15}|4611[0-5][0-9]{14}|46116[0-7][0-9]{13}|461168[0-5][0-9]{12}|46116860[0-0][0-9]{10}|461168601[0-7][0-9]{9}|4611686018[0-3][0-9]{8}|46116860184[0-1][0-9]{7}|461168601842[0-6][0-9]{6}|4611686018427[0-2][0-9]{5}|46116860184273[0-7][0-9]{4}|461168601842738[0-6][0-9]{3}|4611686018427387[0-8][0-9]{2}|461168601842738790[0-3][0-9]{0})$"
+         }
+        ]
+       },
+       "class_a": {
+        "description": "At most 2^62; as a decimal string when it can pass 2^53",
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4611686018427387904
+         },
+         {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,17}|4611686018427387904|[1-3][0-9]{18}|4[0-5][0-9]{17}|46[0-0][0-9]{16}|461[0-0][0-9]{15}|4611[0-5][0-9]{14}|46116[0-7][0-9]{13}|461168[0-5][0-9]{12}|46116860[0-0][0-9]{10}|461168601[0-7][0-9]{9}|4611686018[0-3][0-9]{8}|46116860184[0-1][0-9]{7}|461168601842[0-6][0-9]{6}|4611686018427[0-2][0-9]{5}|46116860184273[0-7][0-9]{4}|461168601842738[0-6][0-9]{3}|4611686018427387[0-8][0-9]{2}|461168601842738790[0-3][0-9]{0})$"
+         }
+        ]
+       },
+       "class_b": {
+        "description": "At most 2^62; as a decimal string when it can pass 2^53",
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4611686018427387904
+         },
+         {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,17}|4611686018427387904|[1-3][0-9]{18}|4[0-5][0-9]{17}|46[0-0][0-9]{16}|461[0-0][0-9]{15}|4611[0-5][0-9]{14}|46116[0-7][0-9]{13}|461168[0-5][0-9]{12}|46116860[0-0][0-9]{10}|461168601[0-7][0-9]{9}|4611686018[0-3][0-9]{8}|46116860184[0-1][0-9]{7}|461168601842[0-6][0-9]{6}|4611686018427[0-2][0-9]{5}|46116860184273[0-7][0-9]{4}|461168601842738[0-6][0-9]{3}|4611686018427387[0-8][0-9]{2}|461168601842738790[0-3][0-9]{0})$"
+         }
+        ]
+       },
+       "class_c": {
+        "description": "At most 2^62; as a decimal string when it can pass 2^53",
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4611686018427387904
+         },
+         {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,17}|4611686018427387904|[1-3][0-9]{18}|4[0-5][0-9]{17}|46[0-0][0-9]{16}|461[0-0][0-9]{15}|4611[0-5][0-9]{14}|46116[0-7][0-9]{13}|461168[0-5][0-9]{12}|46116860[0-0][0-9]{10}|461168601[0-7][0-9]{9}|4611686018[0-3][0-9]{8}|46116860184[0-1][0-9]{7}|461168601842[0-6][0-9]{6}|4611686018427[0-2][0-9]{5}|46116860184273[0-7][0-9]{4}|461168601842738[0-6][0-9]{3}|4611686018427387[0-8][0-9]{2}|461168601842738790[0-3][0-9]{0})$"
+         }
+        ]
+       },
+       "class_d": {
+        "description": "At most 2^62; as a decimal string when it can pass 2^53",
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4611686018427387904
+         },
+         {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,17}|4611686018427387904|[1-3][0-9]{18}|4[0-5][0-9]{17}|46[0-0][0-9]{16}|461[0-0][0-9]{15}|4611[0-5][0-9]{14}|46116[0-7][0-9]{13}|461168[0-5][0-9]{12}|46116860[0-0][0-9]{10}|461168601[0-7][0-9]{9}|4611686018[0-3][0-9]{8}|46116860184[0-1][0-9]{7}|461168601842[0-6][0-9]{6}|4611686018427[0-2][0-9]{5}|46116860184273[0-7][0-9]{4}|461168601842738[0-6][0-9]{3}|4611686018427387[0-8][0-9]{2}|461168601842738790[0-3][0-9]{0})$"
+         }
+        ]
+       },
+       "requests": {
+        "description": "At most 2^62; as a decimal string when it can pass 2^53",
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4611686018427387904
+         },
+         {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,17}|4611686018427387904|[1-3][0-9]{18}|4[0-5][0-9]{17}|46[0-0][0-9]{16}|461[0-0][0-9]{15}|4611[0-5][0-9]{14}|46116[0-7][0-9]{13}|461168[0-5][0-9]{12}|46116860[0-0][0-9]{10}|461168601[0-7][0-9]{9}|4611686018[0-3][0-9]{8}|46116860184[0-1][0-9]{7}|461168601842[0-6][0-9]{6}|4611686018427[0-2][0-9]{5}|46116860184273[0-7][0-9]{4}|461168601842738[0-6][0-9]{3}|4611686018427387[0-8][0-9]{2}|461168601842738790[0-3][0-9]{0})$"
+         }
+        ]
+       },
+       "ingress": {
+        "description": "At most 2^62; as a decimal string when it can pass 2^53",
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4611686018427387904
+         },
+         {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,17}|4611686018427387904|[1-3][0-9]{18}|4[0-5][0-9]{17}|46[0-0][0-9]{16}|461[0-0][0-9]{15}|4611[0-5][0-9]{14}|46116[0-7][0-9]{13}|461168[0-5][0-9]{12}|46116860[0-0][0-9]{10}|461168601[0-7][0-9]{9}|4611686018[0-3][0-9]{8}|46116860184[0-1][0-9]{7}|461168601842[0-6][0-9]{6}|4611686018427[0-2][0-9]{5}|46116860184273[0-7][0-9]{4}|461168601842738[0-6][0-9]{3}|4611686018427387[0-8][0-9]{2}|461168601842738790[0-3][0-9]{0})$"
+         }
+        ]
+       },
+       "egress": {
+        "description": "At most 2^62; as a decimal string when it can pass 2^53",
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4611686018427387904
+         },
+         {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,17}|4611686018427387904|[1-3][0-9]{18}|4[0-5][0-9]{17}|46[0-0][0-9]{16}|461[0-0][0-9]{15}|4611[0-5][0-9]{14}|46116[0-7][0-9]{13}|461168[0-5][0-9]{12}|46116860[0-0][0-9]{10}|461168601[0-7][0-9]{9}|4611686018[0-3][0-9]{8}|46116860184[0-1][0-9]{7}|461168601842[0-6][0-9]{6}|4611686018427[0-2][0-9]{5}|46116860184273[0-7][0-9]{4}|461168601842738[0-6][0-9]{3}|4611686018427387[0-8][0-9]{2}|461168601842738790[0-3][0-9]{0})$"
+         }
+        ]
+       }
+      },
+      "required": [],
+      "additionalProperties": false
+     },
+     "maxObjectBytes": {
+      "description": "At most 2^62; as a decimal string when it can pass 2^53",
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 4611686018427387904
+       },
+       {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,17}|4611686018427387904|[1-3][0-9]{18}|4[0-5][0-9]{17}|46[0-0][0-9]{16}|461[0-0][0-9]{15}|4611[0-5][0-9]{14}|46116[0-7][0-9]{13}|461168[0-5][0-9]{12}|46116860[0-0][0-9]{10}|461168601[0-7][0-9]{9}|4611686018[0-3][0-9]{8}|46116860184[0-1][0-9]{7}|461168601842[0-6][0-9]{6}|4611686018427[0-2][0-9]{5}|46116860184273[0-7][0-9]{4}|461168601842738[0-6][0-9]{3}|4611686018427387[0-8][0-9]{2}|461168601842738790[0-3][0-9]{0})$"
+       }
+      ]
+     },
+     "maxPutBytes": {
+      "description": "At most 2^62; as a decimal string when it can pass 2^53",
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 4611686018427387904
+       },
+       {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,17}|4611686018427387904|[1-3][0-9]{18}|4[0-5][0-9]{17}|46[0-0][0-9]{16}|461[0-0][0-9]{15}|4611[0-5][0-9]{14}|46116[0-7][0-9]{13}|461168[0-5][0-9]{12}|46116860[0-0][0-9]{10}|461168601[0-7][0-9]{9}|4611686018[0-3][0-9]{8}|46116860184[0-1][0-9]{7}|461168601842[0-6][0-9]{6}|4611686018427[0-2][0-9]{5}|46116860184273[0-7][0-9]{4}|461168601842738[0-6][0-9]{3}|4611686018427387[0-8][0-9]{2}|461168601842738790[0-3][0-9]{0})$"
+       }
+      ]
+     },
+     "capabilities": {
+      "type": "object",
+      "properties": {
+       "put": {
+        "type": "boolean"
+       },
+       "get": {
+        "type": "boolean"
+       },
+       "head": {
+        "type": "boolean"
+       },
+       "delete": {
+        "type": "boolean"
+       },
+       "list": {
+        "type": "boolean"
+       },
+       "copy": {
+        "type": "boolean"
+       },
+       "copyIfMatch": {
+        "type": "boolean"
+       },
+       "putIfNoneMatch": {
+        "type": "boolean"
+       },
+       "signedHeadersEnforced": {
+        "type": "boolean"
+       },
+       "presignGet": {
+        "type": "boolean"
+       },
+       "presignPut": {
+        "type": "boolean"
+       },
+       "presignPost": {
+        "type": "boolean"
+       },
+       "checksumSha256": {
+        "type": "boolean"
+       },
+       "etagMd5": {
+        "type": "boolean"
+       },
+       "versioning": {
+        "type": "boolean"
+       },
+       "versionedBucket": {
+        "type": "boolean"
+       },
+       "objectLock": {
+        "type": "boolean"
+       },
+       "tagging": {
+        "type": "boolean"
+       },
+       "multipart": {
+        "type": "boolean"
+       },
+       "uploadPartCopy": {
+        "type": "boolean"
+       },
+       "lifecycle": {
+        "type": "boolean"
+       },
+       "cors": {
+        "type": "boolean"
+       }
+      },
+      "required": [],
+      "additionalProperties": false
+     },
+     "labels": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      }
+     },
+     "costs": {
+      "type": "object",
+      "properties": {
+       "storageGbMonth": {
+        "description": "A whole number; as a decimal string when it can pass 2^53",
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0
+         },
+         {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+         }
+        ]
+       },
+       "perPut": {
+        "description": "A whole number; as a decimal string when it can pass 2^53",
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0
+         },
+         {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+         }
+        ]
+       },
+       "perCopy": {
+        "description": "A whole number; as a decimal string when it can pass 2^53",
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0
+         },
+         {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+         }
+        ]
+       },
+       "perHead": {
+        "description": "A whole number; as a decimal string when it can pass 2^53",
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0
+         },
+         {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+         }
+        ]
+       },
+       "egressGb": {
+        "description": "A whole number; as a decimal string when it can pass 2^53",
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0
+         },
+         {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+         }
+        ]
+       },
+       "horizonMonths": {
+        "description": "A whole number; as a decimal string when it can pass 2^53",
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0
+         },
+         {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+         }
+        ]
+       }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "description": "Nano-USD"
+     },
+     "allowInsecure": {
+      "type": "boolean",
+      "description": "Needed for http endpoints"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "additionalProperties": false,
+    "anyOf": [
+     {
+      "required": [
+       "preset"
+      ]
+     },
+     {
+      "required": [
+       "driver"
+      ]
+     },
+     {
+      "properties": {
+       "mode": {
+        "const": "disabled"
+       }
+      },
+      "required": [
+       "mode"
+      ]
+     }
+    ]
+   }
+  },
+  "strategy": {
+   "enum": [
+    "priority",
+    "round-robin",
+    "weighted",
+    "spread",
+    "most-remaining",
+    "least-active",
+    "latency",
+    "cost",
+    "free-first",
+    "rendezvous",
+    "adaptive"
+   ]
+  },
+  "pool": {
+   "type": "string",
+   "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$"
+  },
+  "overwrite": {
+   "enum": [
+    "pinned",
+    "relocate"
+   ]
+  },
+  "copies": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 5
+  },
+  "minWrites": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 5
+  },
+  "allowDeferred": {
+   "type": "boolean"
+  },
+  "rules": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "match": {
+      "type": "object",
+      "properties": {
+       "keyPrefix": {
+        "type": "string"
+       },
+       "minSize": {
+        "description": "A whole number; as a decimal string when it can pass 2^53",
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0
+         },
+         {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+         }
+        ]
+       },
+       "maxSize": {
+        "description": "A whole number; as a decimal string when it can pass 2^53",
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0
+         },
+         {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+         }
+        ]
+       },
+       "contentType": {
+        "type": "string"
+       },
+       "tags": {
+        "type": "object",
+        "additionalProperties": {
+         "type": "string"
+        }
+       },
+       "operation": {
+        "enum": [
+         "put",
+         "direct",
+         "multipart",
+         "copy"
+        ]
+       }
+      },
+      "required": [],
+      "additionalProperties": false
+     },
+     "require": {
+      "type": "object",
+      "properties": {
+       "providers": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$"
+        }
+       },
+       "labels": {
+        "type": "object",
+        "additionalProperties": {
+         "type": "string"
+        }
+       }
+      },
+      "required": [],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "match",
+     "require"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "quotaMode": {
+   "enum": [
+    "conservative",
+    "strict"
+   ]
+  },
+  "policyRevision": {
+   "type": "string",
+   "pattern": "^[ -~]{1,128}$"
+  },
+  "database": {
+   "description": "A file for SQLite, or a postgres:// or mysql:// URL. A URL can hold a password",
+   "oneOf": [
+    {
+     "type": "object",
+     "properties": {
+      "path": {
+       "type": "string",
+       "pattern": "."
+      }
+     },
+     "required": [
+      "path"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "url": {
+       "type": "string",
+       "pattern": "^(postgres(ql)?|mysql)://"
+      }
+     },
+     "required": [
+      "url"
+     ],
+     "additionalProperties": false
+    }
+   ]
+  },
+  "migrations": {
+   "enum": [
+    "auto",
+    "validate",
+    "manual"
+   ]
+  },
+  "retry": {
+   "type": "object",
+   "properties": {
+    "writeAttempts": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "writeAttemptsPerTarget": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "readAttempts": {
+     "type": "integer",
+     "minimum": 1
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "timeouts": {
+   "type": "object",
+   "properties": {
+    "operationMs": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "attemptIdleMs": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "connectMs": {
+     "type": "integer",
+     "minimum": 1
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "ticketTtl": {
+   "type": "integer",
+   "minimum": 1,
+   "description": "Seconds"
+  },
+  "maxTtl": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 604800,
+   "description": "Seconds"
+  },
+  "adoptPolicy": {
+   "type": "boolean"
+  },
+  "allowEphemeral": {
+   "type": "boolean"
+  },
+  "logKeys": {
+   "type": "boolean"
+  }
+ },
+ "required": [
+  "namespace",
+  "providers"
+ ],
+ "additionalProperties": false
+}

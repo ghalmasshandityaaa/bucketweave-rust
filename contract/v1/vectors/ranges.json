@@ -1,0 +1,20 @@
+{
+ "contractVersion": 1,
+ "name": "ranges",
+ "description": "Section 10. A range on an object of `size` bytes: `start`,`end` inclusive (end may be absent) or `suffix`.",
+ "cases": [
+  {"name": "inside", "input": {"size": "10", "range": {"start": 2, "end": 5}}, "expected": {"start": "2", "end": "5"}},
+  {"name": "one-byte", "input": {"size": "10", "range": {"start": 0, "end": 0}}, "expected": {"start": "0", "end": "0"}},
+  {"name": "open-end", "input": {"size": "10", "range": {"start": 7}}, "expected": {"start": "7", "end": "9"}},
+  {"name": "end-past-size", "input": {"size": "10", "range": {"start": 8, "end": 99}}, "expected": {"start": "8", "end": "9"}},
+  {"name": "start-at-size", "input": {"size": "10", "range": {"start": 10}}, "expected": {"error": "INVALID_RANGE"}},
+  {"name": "start-past-size", "input": {"size": "10", "range": {"start": 11, "end": 12}}, "expected": {"error": "INVALID_RANGE"}},
+  {"name": "end-before-start", "input": {"size": "10", "range": {"start": 5, "end": 4}}, "expected": {"error": "INVALID_RANGE"}},
+  {"name": "negative-start", "input": {"size": "10", "range": {"start": -1, "end": 4}}, "expected": {"error": "INVALID_RANGE"}},
+  {"name": "suffix", "input": {"size": "10", "range": {"suffix": 4}}, "expected": {"start": "6", "end": "9"}},
+  {"name": "suffix-longer-than-object", "input": {"size": "10", "range": {"suffix": 99}}, "expected": {"start": "0", "end": "9"}},
+  {"name": "suffix-zero", "input": {"size": "10", "range": {"suffix": 0}}, "expected": {"error": "INVALID_RANGE"}},
+  {"name": "empty-object", "input": {"size": "0", "range": {"start": 0}}, "expected": {"error": "INVALID_RANGE"}},
+  {"name": "empty-object-suffix", "input": {"size": "0", "range": {"suffix": 1}}, "expected": {"error": "INVALID_RANGE"}}
+ ]
+}

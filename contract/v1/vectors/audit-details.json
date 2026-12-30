@@ -1,0 +1,102 @@
+{
+ "contractVersion": 1,
+ "name": "audit-details",
+ "description": "EXTENSIONS.md section 12, the text of the column details. The README describes the fields.",
+ "cases": [
+  {"name": "publication", "input": {"kind": "other"}, "expected": {"text": "{}"}},
+  {
+   "name": "publication-by-maintenance",
+   "input": {"kind": "other", "origin": "maintenance"},
+   "expected": {"text": "{\"origin\":\"maintenance\"}"}
+  },
+  {"name": "publication-by-import", "input": {"kind": "other", "origin": "import"}, "expected": {"text": "{\"origin\":\"import\"}"}},
+  {
+   "name": "retention-new-or-longer",
+   "input": {"kind": "retention", "mode": "compliance", "until": 1798372800000, "shorter": false},
+   "expected": {"text": "{\"mode\":\"compliance\",\"until\":\"1798372800000\"}", "action": "write"}
+  },
+  {
+   "name": "retention-shorter",
+   "input": {"kind": "retention", "mode": "governance", "until": 1798372800000, "shorter": true},
+   "expected": {"text": "{\"mode\":\"governance\",\"until\":\"1798372800000\"}", "action": "bypass-retention"}
+  },
+  {"name": "legal-hold-set", "input": {"kind": "legal-hold", "on": true}, "expected": {"text": "{\"legalHold\":true}", "action": "write"}},
+  {
+   "name": "legal-hold-lifted",
+   "input": {"kind": "legal-hold", "on": false},
+   "expected": {"text": "{\"legalHold\":false}", "action": "bypass-retention"}
+  },
+  {
+   "name": "adopt-external",
+   "input": {"kind": "adopt", "ownership": "external", "origin": "import"},
+   "expected": {"text": "{\"origin\":\"import\",\"ownership\":\"external\"}"}
+  },
+  {"name": "rewrap", "input": {"kind": "rewrap", "kid": "k2"}, "expected": {"text": "{\"kid\":\"k2\"}"}},
+  {"name": "export-or-backup-of-one-namespace", "input": {"kind": "export"}, "expected": {"text": "{}", "action": "export"}},
+  {
+   "name": "admin-enable-versions",
+   "input": {"kind": "admin", "change": "enable-versions"},
+   "expected": {"text": "{\"change\":\"enable-versions\"}", "action": "admin"}
+  },
+  {
+   "name": "admin-suspend-versions",
+   "input": {"kind": "admin", "change": "suspend-versions"},
+   "expected": {"text": "{\"change\":\"suspend-versions\"}", "action": "admin"}
+  },
+  {
+   "name": "admin-create-bucket",
+   "input": {"kind": "admin", "change": "create-bucket"},
+   "expected": {"text": "{\"change\":\"create-bucket\"}", "action": "admin"}
+  },
+  {
+   "name": "admin-delete-bucket",
+   "input": {"kind": "admin", "change": "delete-bucket"},
+   "expected": {"text": "{\"change\":\"delete-bucket\"}", "action": "admin"}
+  },
+  {
+   "name": "admin-set-cors",
+   "input": {"kind": "admin", "change": "set-cors"},
+   "expected": {"text": "{\"change\":\"set-cors\"}", "action": "admin"}
+  },
+  {
+   "name": "admin-set-versioning",
+   "input": {"kind": "admin", "change": "set-versioning"},
+   "expected": {"text": "{\"change\":\"set-versioning\"}", "action": "admin"}
+  },
+  {
+   "name": "admin-expire-staging",
+   "input": {"kind": "admin", "change": "expire-staging"},
+   "expected": {"text": "{\"change\":\"expire-staging\"}", "action": "admin"}
+  },
+  {
+   "name": "admin-backup",
+   "input": {"kind": "admin", "change": "backup"},
+   "expected": {"text": "{\"change\":\"backup\"}", "action": "admin"}
+  },
+  {
+   "name": "admin-restore",
+   "input": {"kind": "admin", "change": "restore"},
+   "expected": {"text": "{\"change\":\"restore\"}", "action": "admin"}
+  },
+  {
+   "name": "admin-verify-restore",
+   "input": {"kind": "admin", "change": "verify-restore"},
+   "expected": {"text": "{\"change\":\"verify-restore\"}", "action": "admin"}
+  },
+  {
+   "name": "admin-transfer-database",
+   "input": {"kind": "admin", "change": "transfer-database"},
+   "expected": {"text": "{\"change\":\"transfer-database\"}", "action": "admin"}
+  },
+  {
+   "name": "admin-rollback-transfer",
+   "input": {"kind": "admin", "change": "rollback-transfer"},
+   "expected": {"text": "{\"change\":\"rollback-transfer\"}", "action": "admin"}
+  },
+  {
+   "name": "admin-detach",
+   "input": {"kind": "admin", "change": "detach"},
+   "expected": {"text": "{\"change\":\"detach\"}", "action": "admin"}
+  }
+ ]
+}

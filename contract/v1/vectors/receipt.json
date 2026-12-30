@@ -1,0 +1,75 @@
+{
+ "contractVersion": 1,
+ "name": "receipt",
+ "description": "Section 5.2, the text stored in transfers.result. `copies` and `deferred` default to 1 and 0.",
+ "cases": [
+  {
+   "name": "full",
+   "input": {
+    "key": "é/a.txt",
+    "generation": "00112233445566778899aabbccddeeff",
+    "operationId": "ffeeddccbbaa99887766554433221100",
+    "providerId": "r2",
+    "revision": "1",
+    "size": "5",
+    "storedSize": "5",
+    "contentType": "text/plain",
+    "etag": "\"5d41402abc4b2a76b9719d911017c592\"",
+    "sha256": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
+   },
+   "expected": {
+    "text": "{\"contentType\":\"text/plain\",\"copies\":\"1\",\"deferred\":\"0\",\"etag\":\"\\\"5d41402abc4b2a76b9719d911017c592\\\"\",\"generation\":\"00112233445566778899aabbccddeeff\",\"key\":\"é/a.txt\",\"operationId\":\"ffeeddccbbaa99887766554433221100\",\"providerId\":\"r2\",\"revision\":\"1\",\"sha256\":\"2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824\",\"size\":\"5\",\"storedSize\":\"5\"}"
+   }
+  },
+  {
+   "name": "without-etag-and-sha256",
+   "input": {
+    "key": "é/a.txt",
+    "generation": "00112233445566778899aabbccddeeff",
+    "operationId": "ffeeddccbbaa99887766554433221100",
+    "providerId": "r2",
+    "revision": "1",
+    "size": "5",
+    "storedSize": "5",
+    "contentType": "text/plain"
+   },
+   "expected": {
+    "text": "{\"contentType\":\"text/plain\",\"copies\":\"1\",\"deferred\":\"0\",\"generation\":\"00112233445566778899aabbccddeeff\",\"key\":\"é/a.txt\",\"operationId\":\"ffeeddccbbaa99887766554433221100\",\"providerId\":\"r2\",\"revision\":\"1\",\"size\":\"5\",\"storedSize\":\"5\"}"
+   }
+  },
+  {
+   "name": "two-copies-one-deferred",
+   "input": {
+    "key": "é/a.txt",
+    "generation": "00112233445566778899aabbccddeeff",
+    "operationId": "ffeeddccbbaa99887766554433221100",
+    "providerId": "r2",
+    "revision": "7",
+    "size": "5",
+    "storedSize": "5",
+    "contentType": "text/plain",
+    "copies": 2,
+    "deferred": 1
+   },
+   "expected": {
+    "text": "{\"contentType\":\"text/plain\",\"copies\":\"2\",\"deferred\":\"1\",\"generation\":\"00112233445566778899aabbccddeeff\",\"key\":\"é/a.txt\",\"operationId\":\"ffeeddccbbaa99887766554433221100\",\"providerId\":\"r2\",\"revision\":\"7\",\"size\":\"5\",\"storedSize\":\"5\"}"
+   }
+  },
+  {
+   "name": "largest-size",
+   "input": {
+    "key": "é/a.txt",
+    "generation": "00112233445566778899aabbccddeeff",
+    "operationId": "ffeeddccbbaa99887766554433221100",
+    "providerId": "r2",
+    "revision": "1",
+    "size": "1125899906842624",
+    "storedSize": "1125901316128796",
+    "contentType": "text/plain"
+   },
+   "expected": {
+    "text": "{\"contentType\":\"text/plain\",\"copies\":\"1\",\"deferred\":\"0\",\"generation\":\"00112233445566778899aabbccddeeff\",\"key\":\"é/a.txt\",\"operationId\":\"ffeeddccbbaa99887766554433221100\",\"providerId\":\"r2\",\"revision\":\"1\",\"size\":\"1125899906842624\",\"storedSize\":\"1125901316128796\"}"
+   }
+  }
+ ]
+}
