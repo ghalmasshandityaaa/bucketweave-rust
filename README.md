@@ -1,5 +1,7 @@
 # bucketweave
 
+[Website](https://ghalmasshandityaaa.github.io/bucketweave/) · [Rust guide](https://ghalmasshandityaaa.github.io/bucketweave/docs/languages/rust/) · [API reference](https://ghalmasshandityaaa.github.io/bucketweave/docs/reference/rust/)
+
 Store objects in several cloud buckets from Rust, by one stable key. Your application maps its configuration once; the library picks a provider that has room, remembers in SQL where every object is, and signs, reads and deletes by the same key.
 
 - **No server.** It runs inside your application. Nothing runs in the background.
